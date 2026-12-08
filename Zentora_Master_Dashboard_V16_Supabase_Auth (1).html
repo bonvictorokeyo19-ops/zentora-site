@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Zentora Admin Dashboard — V16 Supabase Authentication</title>
+<style>
+:root{--navy:#101d3a;--navy2:#1b315d;--gold:#e7b84b;--ink:#172033;--muted:#687386;--line:#e7eaf0;--bg:#f4f6fa;--white:#fff;--green:#16845b;--amber:#a86b08;--red:#b54747}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}button{font:inherit}.shell{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.sidebar{background:var(--navy);color:#e8edf7;padding:22px 16px;display:flex;flex-direction:column}.brand{font-size:24px;font-weight:900;letter-spacing:.5px;padding:4px 12px 24px}.brand span{color:var(--gold)}.tag{font-size:10px;letter-spacing:1.8px;color:#aebbd2;padding:0 12px 12px;text-transform:uppercase}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#d5ddec;text-align:left;padding:11px 12px;border-radius:9px;cursor:pointer}.nav button:hover,.nav button.active{background:#ffffff17;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--gold)}.nav .ico{display:inline-block;width:26px;color:var(--gold)}.side-bottom{margin-top:auto;border-top:1px solid #ffffff24;padding:16px 12px 0;color:#b8c3d7;font-size:12px}.main{min-width:0}.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:14px}.crumb{font-weight:800;color:var(--navy)}.profile{display:flex;align-items:center;gap:10px;font-size:13px}.avatar{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#fff2cf;color:#77530b;font-weight:900}.content{padding:28px 30px;max-width:1450px;margin:auto}.welcome{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:23px}.welcome h1{margin:0;color:var(--navy);font-size:26px}.welcome p{margin:5px 0 0;color:var(--muted)}.badge{background:#fff4d8;color:#805c0b;border:1px solid #f0d99d;padding:7px 11px;border-radius:30px;font-size:12px;font-weight:800;white-space:nowrap}.notice{background:#fffaf0;border:1px solid #f1dfb4;color:#755515;border-radius:11px;padding:12px 15px;margin-bottom:20px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 5px 18px #101d3a08}.stat{padding:0;overflow:hidden}.stat-link{display:block;width:100%;height:100%;padding:17px;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer}.stat-link:hover{background:#fffdf7}.stat-link:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}.stat-link small{display:block}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:700}.stat-icon{width:34px;height:34px;border-radius:10px;background:#fff4d8;color:#8a650e;display:grid;place-items:center;font-size:17px}.stat strong{display:block;font-size:27px;color:var(--navy);margin-top:10px}.stat small{color:var(--muted);font-size:11px}.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}.panel{padding:18px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h2{font-size:16px;color:var(--navy);margin:0}.muted{color:var(--muted);font-size:12px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:550px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #edf0f4;font-size:12px;white-space:nowrap}th{color:var(--muted);font-weight:750;background:#fafbfc}td strong{color:var(--navy)}.status{display:inline-block;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:800;background:#eef2f7;color:#475467}.status.new{background:#eaf2ff;color:#2459a6}.status.progress{background:#fff3d9;color:#93620a}.status.done{background:#e7f6ee;color:#16734f}.action{border:0;background:var(--navy);color:#fff;padding:9px 12px;border-radius:8px;font-weight:750;font-size:12px;cursor:pointer}.action:hover{background:var(--navy2)}.quick{display:grid;gap:9px}.quick button{display:flex;justify-content:space-between;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px;cursor:pointer;color:var(--ink)}.quick button:hover{border-color:var(--gold);background:#fffdf7}.quick b{color:var(--navy);font-size:13px}.quick span{font-size:11px;color:var(--muted)}.section{display:none}.section.active{display:block}.placeholder{padding:30px;text-align:center;color:var(--muted);border:1px dashed #cbd3df;border-radius:12px;background:#fff}.placeholder strong{display:block;color:var(--navy);font-size:17px;margin-bottom:5px}.mobile-menu{display:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;color:var(--navy)}.footer-note{text-align:center;color:#98a2b3;font-size:11px;padding:24px 0 8px}
+@media(max-width:980px){.shell{grid-template-columns:210px 1fr}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.content{padding:22px 18px}.topbar{padding:0 18px}}
+@media(max-width:650px){.shell{display:block}.sidebar{display:none;position:fixed;z-index:20;inset:0 auto 0 0;width:260px;box-shadow:12px 0 40px #07132c55}.sidebar.open{display:flex}.mobile-menu{display:block}.topbar{height:60px;padding:0 13px}.profile .role{display:none}.content{padding:19px 13px}.welcome{display:block}.badge{display:inline-block;margin-top:12px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:23px}.stat-top{font-size:11px}.stat-icon{width:29px;height:29px}.panel{padding:13px}}
+
+.modal-backdrop{position:fixed;inset:0;background:#07132c99;z-index:50;display:grid;place-items:center;padding:16px}.modal-backdrop[hidden]{display:none}.order-modal{width:min(680px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 20px 70px #07132c55}.close-modal{border:0;background:#f1f3f7;border-radius:8px;width:34px;height:34px;font-size:23px;cursor:pointer;color:var(--navy)}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.detail-item{background:#f7f8fb;border:1px solid var(--line);border-radius:9px;padding:10px}.detail-item small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px}.detail-item strong{display:block;color:var(--navy);font-size:13px;overflow-wrap:anywhere}.detail-item.wide{grid-column:1/-1}.field-block{display:grid;gap:6px;margin-top:12px}.field-block label{font-size:12px;font-weight:800;color:var(--navy)}.field-block select{width:100%;border:1px solid #cfd6e2;border-radius:8px;padding:11px;background:#fff;font:inherit;color:var(--ink)}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.action.secondary{background:#eef1f6;color:var(--navy)}.action.secondary:hover{background:#e1e6ef}
+@media(max-width:650px){.detail-grid{grid-template-columns:1fr}.detail-item.wide{grid-column:auto}.order-modal{padding:15px}.modal-actions .action{flex:1}}
+
+.quote-form{padding:0 2px 4px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 16px}.field-block{display:grid;gap:6px}.field-block label{font-size:12px;font-weight:800;color:var(--navy)}.field-block input,.field-block textarea,.field-block select{width:100%;border:1px solid #cfd6e2;border-radius:8px;padding:11px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}.field-block textarea{resize:vertical}.field-block.full{grid-column:1/-1}.quote-actions{display:flex;gap:7px;flex-wrap:wrap}.quote-actions button{font-size:11px;padding:7px 9px}.status.draft{background:#eef1f6;color:#46546a}.status.sent{background:#fff3d7;color:#8b5a00}.status.accepted{background:#e4f5ed;color:#14744f}.status.declined{background:#fdeaea;color:#a33b3b}
+@media(max-width:650px){.form-grid{grid-template-columns:1fr}.field-block.full{grid-column:auto}.quote-form .modal-actions{display:flex;flex-wrap:wrap}.quote-form .modal-actions button{flex:1}}
+
+.payment-stats{grid-template-columns:repeat(4,1fr);margin-top:0}
+.action.secondary{background:#eef1f6;color:var(--navy);border:1px solid #dce2eb}
+.payment-status{display:inline-block;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:800;background:#eef2f7;color:#475467}
+.payment-status.paid{background:#e4f5ed;color:#14744f}
+.payment-status.partial{background:#fff3d7;color:#8b5a00}
+.payment-status.refund{background:#fdeaea;color:#a33b3b}
+@media(max-width:900px){.payment-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.payment-stats{grid-template-columns:repeat(2,1fr)}}
+
+
+.work-stats{grid-template-columns:repeat(3,1fr)}
+#taskForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:16px}
+#taskForm label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--navy)}
+#taskForm input,#taskForm select,#taskForm textarea{width:100%;border:1px solid #dce2eb;border-radius:9px;padding:10px;font:inherit;font-size:13px;background:#fff;color:#263247}
+#taskForm textarea{resize:vertical}
+#taskForm .form-actions{grid-column:1/-1}
+.task-pill{display:inline-block;padding:5px 8px;border-radius:20px;background:#eef2f7;color:#475467;font-size:11px;font-weight:800;white-space:nowrap}
+.task-pill.approved{background:#e4f5ed;color:#14744f}
+.task-pill.review{background:#fff3d7;color:#8b5a00}
+.task-pill.progress{background:#e8efff;color:#3159a5}
+.task-pill.overdue{background:#fdeaea;color:#a33b3b}
+.task-actions{display:flex;flex-wrap:wrap;gap:5px;min-width:130px}
+.task-actions .action{padding:6px 8px;font-size:11px}
+@media(max-width:900px){.work-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.work-stats{grid-template-columns:repeat(2,1fr)}#taskForm{grid-template-columns:1fr}}
+
+
+/* Mobile overview: remove the tall title bar and place navigation beside the greeting. */
+@media(max-width:650px){
+  .topbar{display:none}
+  .content{padding:12px 13px 18px}
+  .welcome{display:block;margin-bottom:12px}
+  .welcome-main{display:flex;align-items:flex-start;gap:9px}
+  .welcome-main .mobile-menu{flex:0 0 auto;margin-top:1px;padding:6px 9px}
+  .welcome h1{font-size:21px;line-height:1.25}
+  .welcome p{font-size:12px;margin-top:3px}
+  .badge{margin-top:7px;padding:5px 9px;font-size:10px}
+  .notice{padding:9px 11px;margin-bottom:12px;font-size:11px}
+  .stats{gap:8px;margin-bottom:12px}
+  .stat-link{padding:12px}
+  .stat strong{margin-top:6px}
+}
+
+/* V11 Services & Content workspace */
+.sc-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.sc-form{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.sc-form .full{grid-column:1/-1}
+.sc-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;color:var(--navy)}
+.sc-form input,.sc-form select,.sc-form textarea{width:100%;border:1px solid #cfd6e2;border-radius:8px;padding:10px;background:#fff;font:inherit;font-size:13px;color:var(--ink)}
+.sc-form textarea{resize:vertical}
+.sc-actions{display:flex;gap:6px;flex-wrap:wrap}
+.sc-actions button{padding:6px 8px;font-size:11px}
+.sc-pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:800;background:#e4f5ed;color:#14744f}
+.sc-pill.inactive,.sc-pill.draft{background:#eef1f6;color:#536176}
+.sc-pill.published{background:#fff3d7;color:#8b5a00}
+.sc-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sc-toolbar input,.sc-toolbar select{border:1px solid #cfd6e2;border-radius:8px;padding:9px;font:inherit;font-size:12px;background:#fff}
+@media(max-width:800px){.sc-layout{grid-template-columns:1fr}}
+@media(max-width:650px){.sc-form{grid-template-columns:1fr}.sc-form .full{grid-column:auto}.sc-toolbar input{width:100%}}
+
+.rp-stat-link{min-height:112px}.rp-stat-link[aria-pressed="true"]{background:#fff8e8;box-shadow:inset 0 0 0 2px var(--gold)}.rp-stat-link .stat-top span{color:#a77a16;font-size:14px}.rp-stat-link:active{background:#fff8e8}
+
+/* V16 secure administrator sign-in gate */
+.auth-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px;background:linear-gradient(135deg,#101d3a,#1b315d)}.auth-card{width:min(430px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 24px 80px #0005}.auth-brand{font-size:27px;font-weight:900;color:var(--navy);letter-spacing:.5px}.auth-brand span{color:var(--gold)}.auth-card h1{font-size:22px;color:var(--navy);margin:20px 0 4px}.auth-card p{color:var(--muted);font-size:13px}.auth-card label{display:block;font-weight:750;color:var(--navy);font-size:12px;margin:14px 0 6px}.auth-card input{width:100%;padding:12px;border:1px solid #cfd6e2;border-radius:9px;font:inherit}.auth-card button{width:100%;margin-top:16px;padding:12px;border:0;border-radius:9px;background:var(--navy);color:white;font-weight:800;cursor:pointer}.auth-card button:disabled{opacity:.6}.auth-message{min-height:20px;color:#a33b3b;font-size:12px;margin-top:12px}.auth-foot{font-size:11px!important;margin-top:18px}.auth-gate[hidden]{display:none!important}.signout-btn{border:1px solid #dce2eb;background:#fff;color:var(--navy);padding:7px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;margin-left:8px}
+</style>
+<style>
+.rp-bars{display:grid;gap:12px}.rp-row{display:grid;grid-template-columns:minmax(105px,1fr) 2fr auto;gap:10px;align-items:center;font-size:13px}.rp-track{height:10px;background:#edf0f5;border-radius:20px;overflow:hidden}.rp-fill{height:100%;background:linear-gradient(90deg,#c69a38,#e4c36f);border-radius:20px}.rp-empty{color:#667085;font-size:13px;padding:10px 0}
+@media(max-width:600px){.rp-row{grid-template-columns:1fr auto}.rp-track{grid-column:1/-1;grid-row:2}.sc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+</head><body>
+<section class="auth-gate" id="authGate" aria-label="Administrator sign in">
+ <form class="auth-card" id="authForm">
+  <div class="auth-brand">ZENT<span>O</span>RA</div>
+  <h1>Administrator sign in</h1>
+  <p>Sign in using the administrator account registered in Zentora's secure Supabase authentication.</p>
+  <label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="username" required placeholder="Administrator email">
+  <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required placeholder="Your password">
+  <button id="authSubmit" type="submit">Sign in securely</button>
+  <button id="authReset" type="button" style="background:#eef1f6;color:#101d3a;margin-top:9px">Send password reset email</button>
+  <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+  <p class="auth-foot">Protected administrator area · BonVic Tech</p>
+ </form>
+</section>
+<div class="shell">
+<aside class="sidebar" id="sidebar"><div class="brand">ZENT<span>O</span>RA</div><div class="tag">Business control centre</div><nav class="nav" aria-label="Admin navigation">
+<button class="active" data-page="overview"><span class="ico">▦</span>Overview</button><button data-page="orders"><span class="ico">▤</span>Customer Orders</button><button data-page="customers"><span class="ico">♙</span>Customers</button><button data-page="quotes"><span class="ico">▧</span>Quotations</button><button data-page="payments"><span class="ico">◈</span>Payments</button><button data-page="work"><span class="ico">⚙</span>Work Management</button><button data-page="deliveries"><span class="ico">➜</span>Deliveries</button><button data-page="staff"><span class="ico">♧</span>Staff & Roles</button><button data-page="services"><span class="ico">✧</span>Services & Content</button><button data-page="reports"><span class="ico">▥</span>Reports</button><button data-page="settings"><span class="ico">⚙</span>Settings</button><button data-page="backend"><span class="ico">▣</span>Backend Preparation</button></nav><div class="side-bottom">V15 master preview · Backend not connected<br>Developed by BonVic Tech</div></aside>
+<main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><div class="crumb">Zentora / <span id="crumb">Overview</span></div></div><div class="profile"><div class="avatar">A</div><div><strong>Administrator</strong><div class="role muted">Authenticated administrator</div></div><button class="signout-btn" id="signOutBtn" type="button">Sign out</button></div></header>
+<div class="content"><section class="section active" id="overview"><div class="welcome"><div class="welcome-main"><button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button><div><h1 id="welcomeGreeting">Good day, Administrator 👋</h1><p>Here's a snapshot of Zentora's operations.</p></div></div><span class="badge">● Dashboard design preview</span></div><div class="notice"><strong>Preview only:</strong> These figures and orders are sample data. This dashboard is not yet connected to the public website, customer database, payments or staff accounts.</div>
+<div class="stats"><article class="stat"><button class="stat-link" data-order-filter="all" aria-label="View all 12 sample orders"><div class="stat-top">Total orders <span class="stat-icon">▤</span></div><strong>12</strong><small>View all orders →</small></button></article><article class="stat"><button class="stat-link" data-order-filter="new" aria-label="View 3 new sample orders"><div class="stat-top">New orders <span class="stat-icon">✦</span></div><strong>3</strong><small>Awaiting review · View →</small></button></article><article class="stat"><button class="stat-link" data-order-filter="progress" aria-label="View 5 sample orders in progress"><div class="stat-top">In progress <span class="stat-icon">⚙</span></div><strong>5</strong><small>Being worked on · View →</small></button></article><article class="stat"><button class="stat-link" data-order-filter="completed" aria-label="View 4 completed sample orders"><div class="stat-top">Completed <span class="stat-icon">✓</span></div><strong>4</strong><small>View completed →</small></button></article></div>
+<div class="grid"><article class="panel"><div class="panel-head"><div><h2>Recent orders</h2><div class="muted">Example records to demonstrate the layout</div></div><button class="action" data-goto="orders">View all</button></div><div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Service</th><th>Status</th></tr></thead><tbody><tr><td><strong>ZT-DEMO-001</strong></td><td>Sample Customer A</td><td>CV Preparation</td><td><span class="status new">New request</span></td></tr><tr><td><strong>ZT-DEMO-002</strong></td><td>Sample Customer B</td><td>Presentation Design</td><td><span class="status progress">In progress</span></td></tr><tr><td><strong>ZT-DEMO-003</strong></td><td>Sample Customer C</td><td>Document Formatting</td><td><span class="status done">Delivered</span></td></tr></tbody></table></div></article>
+<article class="panel"><div class="panel-head"><h2>Quick access</h2><span class="muted">Shortcuts</span></div><div class="quick"><button data-goto="orders"><div><b>Review new orders</b><br><span>Check customer requests</span></div><strong>→</strong></button><button data-goto="work"><div><b>Manage assigned work</b><br><span>Monitor staff progress</span></div><strong>→</strong></button><button data-goto="payments"><div><b>Check payments</b><br><span>Review payment records</span></div><strong>→</strong></button><button data-goto="staff"><div><b>Manage staff access</b><br><span>Roles and permissions</span></div><strong>→</strong></button></div></article></div></section>
+<div class="section" id="orders"><div class="welcome"><div><h1>Customer Orders</h1><p>Review, assign and track incoming customer requests.</p></div><span class="badge" id="orderFilterLabel">All sample orders</span></div><div class="panel" style="margin-bottom:16px"><div class="panel-head"><div><h2 id="orderListTitle">All orders</h2><div class="muted">Demonstration records only — not live customer data</div></div><button class="action" id="clearOrderFilter">Show all</button></div><div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Service</th><th>Received</th><th>Status</th><th>Action</th></tr></thead><tbody id="orderRows"><tr data-status="new" data-id="ZT-DEMO-001" data-customer="Sample Customer A" data-email="customer.a@example.com" data-phone="0700000001" data-service="CV &amp; Resume Preparation" data-received="Today" data-deadline="To be confirmed" data-delivery="Email" data-instructions="Please prepare a professional CV for a recent graduate applying for entry-level roles." data-files="No attachment in this demo"><td><strong>ZT-DEMO-001</strong></td><td>Sample Customer A</td><td>CV Preparation</td><td>Today</td><td class="status-cell"><span class="status new">New request</span></td><td><button class="action order-details">View details</button></td></tr><tr data-status="progress" data-id="ZT-DEMO-002" data-customer="Sample Customer B" data-email="customer.b@example.com" data-phone="0700000002" data-service="Presentation Design" data-received="Yesterday" data-deadline="In 3 days" data-delivery="Email" data-instructions="Create a clean 10-slide presentation using the customer-provided outline." data-files="Outline document received (demo)"><td><strong>ZT-DEMO-002</strong></td><td>Sample Customer B</td><td>Presentation Design</td><td>Yesterday</td><td class="status-cell"><span class="status progress">In progress</span></td><td><button class="action order-details">View details</button></td></tr><tr data-status="completed" data-id="ZT-DEMO-003" data-customer="Sample Customer C" data-email="customer.c@example.com" data-phone="0700000003" data-service="Typing &amp; Document Formatting" data-received="Yesterday" data-deadline="Completed" data-delivery="Email" data-instructions="Format the supplied report with consistent headings, spacing and page numbering." data-files="Document received (demo)"><td><strong>ZT-DEMO-003</strong></td><td>Sample Customer C</td><td>Document Formatting</td><td>Yesterday</td><td class="status-cell"><span class="status done">Delivered</span></td><td><button class="action order-details">View details</button></td></tr></tbody></table></div><p class="muted" id="orderFilterNote" style="margin:12px 0 0">Showing the example records available in this preview. The dashboard figures are illustrative totals.</p></div><div class="notice">Orders will appear here automatically after the website is connected to a secure database. The current website still sends submissions by email.</div></div>
+<div class="section" id="customers"><div class="welcome"><div><h1>Customers</h1><p>Customer profiles and order history.</p></div></div><div class="placeholder"><strong>Customer directory</strong>Customer records will be created from submitted orders after database integration.</div></div>
+<div class="section" id="quotes">
+<div class="welcome"><div><h1>Quotations</h1><p>Prepare, review and track service estimates before work begins.</p></div><span class="badge">Demo workspace</span></div>
+<div class="notice" style="margin-bottom:16px">Create a quotation after reviewing the customer's request. Send it only after checking the scope, price and delivery time. This preview does not send emails or WhatsApp messages and does not collect payment.</div>
+<div class="panel" style="margin-bottom:16px">
+<div class="panel-head"><div><h2>Create a quotation</h2><div class="muted">Link the estimate to an order and set clear expectations.</div></div></div>
+<form id="quoteForm" class="quote-form">
+<div class="form-grid">
+<div class="field-block"><label for="quoteOrder">Customer order</label><select id="quoteOrder" required><option value="">Select a demo order</option><option value="ZT-DEMO-001">ZT-DEMO-001 — Sample Customer A</option><option value="ZT-DEMO-002">ZT-DEMO-002 — Sample Customer B</option><option value="ZT-DEMO-003">ZT-DEMO-003 — Sample Customer C</option></select></div>
+<div class="field-block"><label for="quoteCustomer">Customer name</label><input id="quoteCustomer" required placeholder="Customer name"></div>
+<div class="field-block"><label for="quoteEmail">Customer email</label><input id="quoteEmail" type="email" placeholder="customer@example.com"></div>
+<div class="field-block"><label for="quotePhone">WhatsApp / phone</label><input id="quotePhone" placeholder="07..."></div>
+<div class="field-block"><label for="quoteService">Service requested</label><input id="quoteService" required placeholder="Service name"></div>
+<div class="field-block"><label for="quoteAmount">Quotation amount (KSh)</label><input id="quoteAmount" type="number" min="1" step="1" required placeholder="e.g. 1000"></div>
+<div class="field-block"><label for="quoteTurnaround">Estimated turnaround</label><input id="quoteTurnaround" required placeholder="e.g. 2 working days"></div>
+<div class="field-block"><label for="quoteValidity">Quote valid until</label><input id="quoteValidity" type="date" required></div>
+<div class="field-block full"><label for="quoteScope">What's included / scope of work</label><textarea id="quoteScope" rows="3" required placeholder="Describe exactly what Zentora will deliver."></textarea></div>
+<div class="field-block full"><label for="quoteTerms">Additional terms (optional)</label><textarea id="quoteTerms" rows="2" placeholder="e.g. Work begins after customer approval and payment confirmation."></textarea></div>
+</div>
+<div class="modal-actions"><button type="reset" class="action secondary">Clear form</button><button type="submit" class="action">Create quotation</button></div>
+</form></div>
+<div class="panel"><div class="panel-head"><div><h2>Quotation register</h2><div class="muted">Quotations created in this browser preview.</div></div><span class="badge" id="quoteCount">0 quotations</span></div>
+<div class="table-wrap"><table><thead><tr><th>Quote ID</th><th>Order</th><th>Customer</th><th>Amount</th><th>Valid until</th><th>Status</th><th>Action</th></tr></thead><tbody id="quoteRows"><tr id="emptyQuoteRow"><td colspan="7" class="muted">No quotations created yet.</td></tr></tbody></table></div></div>
+</div>
+<div class="section" id="payments">
+<div class="welcome"><div><h1>Payments</h1><p>Record customer payments and monitor outstanding balances.</p></div><span class="badge">Manual tracking preview</span></div>
+<div class="notice"><strong>Important:</strong> Safaricom Till approval and payment integration are still pending. This workspace only records payments you have independently verified. It does not receive, verify or trigger M-Pesa payments. Never mark a payment as paid based only on a screenshot or customer message.</div>
+<div class="stats payment-stats">
+<article class="stat"><div class="stat-link"><div class="stat-top">Expected <span class="stat-icon">KSh</span></div><strong id="payExpected">0</strong><small>Total quoted amount</small></div></article>
+<article class="stat"><div class="stat-link"><div class="stat-top">Received <span class="stat-icon">✓</span></div><strong id="payReceived">0</strong><small>Confirmed amount only</small></div></article>
+<article class="stat"><div class="stat-link"><div class="stat-top">Outstanding <span class="stat-icon">◷</span></div><strong id="payOutstanding">0</strong><small>Amount still due</small></div></article>
+<article class="stat"><div class="stat-link"><div class="stat-top">Records <span class="stat-icon">▤</span></div><strong id="payCount">0</strong><small>Payment entries</small></div></article>
+</div>
+<div class="panel" style="margin-bottom:16px">
+<div class="panel-head"><div><h2>Record a payment</h2><div class="muted">Enter details only after checking the payment independently.</div></div></div>
+<form id="paymentForm" class="quote-form">
+<div class="form-grid">
+<div class="field-block"><label for="payOrder">Customer order</label><select id="payOrder" required><option value="">Select an order</option><option value="ZT-DEMO-001">ZT-DEMO-001 — Sample Customer A</option><option value="ZT-DEMO-002">ZT-DEMO-002 — Sample Customer B</option><option value="ZT-DEMO-003">ZT-DEMO-003 — Sample Customer C</option></select></div>
+<div class="field-block"><label for="payQuote">Quotation reference (optional)</label><input id="payQuote" placeholder="e.g. ZT-Q-0001"></div>
+<div class="field-block"><label for="payExpectedInput">Amount expected (KSh)</label><input id="payExpectedInput" type="number" min="0" step="1" placeholder="e.g. 1500" required></div>
+<div class="field-block"><label for="payReceivedInput">Amount received (KSh)</label><input id="payReceivedInput" type="number" min="0" step="1" placeholder="Enter 0 if not yet paid" required></div>
+<div class="field-block"><label for="payMethod">Payment method</label><select id="payMethod" required><option value="">Select method</option><option>M-Pesa (manually verified)</option><option>Bank transfer</option><option>Cash</option><option>Other</option></select></div>
+<div class="field-block"><label for="payReference">Transaction / receipt reference</label><input id="payReference" placeholder="M-Pesa code, bank reference or receipt no."></div>
+<div class="field-block"><label for="payDate">Date received</label><input id="payDate" type="date" required></div>
+<div class="field-block"><label for="payStatus">Payment status</label><select id="payStatus" required><option>Awaiting payment</option><option>Partially paid</option><option>Paid</option><option>Refunded</option></select></div>
+<div class="field-block full"><label for="payNotes">Verification notes</label><textarea id="payNotes" rows="2" placeholder="For example: confirmed in the official M-Pesa statement / account. Do not record PINs or passwords."></textarea></div>
+</div>
+<div class="quote-actions" style="margin-top:15px"><button class="action" type="submit">Save payment record</button><button class="action secondary" type="reset">Clear form</button></div>
+</form></div>
+<div class="panel"><div class="panel-head"><div><h2>Payment register</h2><div class="muted">Demo entries are stored in this browser only.</div></div><button class="action secondary" id="clearPayments" type="button">Clear demo records</button></div>
+<div class="table-wrap"><table><thead><tr><th>Order</th><th>Quotation</th><th>Expected</th><th>Received</th><th>Method</th><th>Reference</th><th>Date</th><th>Status</th></tr></thead><tbody id="paymentRows"><tr><td colspan="8" class="muted">No payment records yet. Add a record above.</td></tr></tbody></table></div></div>
+</div>
+
+<div class="section" id="work">
+  <div class="welcome"><div><h1>Work Management</h1><p>Create tasks, assign responsibility and monitor work before administrator approval.</p></div><span class="badge">Task workspace · Preview</span></div>
+  <div class="notice"><strong>Preview limitation:</strong> Tasks are saved only in this browser on this device. There are no real staff accounts or shared database yet. The administrator must independently review and approve work before delivery to a customer.</div>
+  <div class="stats work-stats">
+    <article class="stat"><button class="stat-link" data-task-filter="all"><div class="stat-top">Total tasks</div><div class="stat-value" id="taskTotal">0</div><div class="stat-foot">All recorded tasks</div></button></article>
+    <article class="stat"><button class="stat-link" data-task-filter="assigned"><div class="stat-top">Assigned</div><div class="stat-value" id="taskAssigned">0</div><div class="stat-foot">Waiting to begin</div></button></article>
+    <article class="stat"><button class="stat-link" data-task-filter="progress"><div class="stat-top">In progress</div><div class="stat-value" id="taskProgress">0</div><div class="stat-foot">Currently being worked on</div></button></article>
+    <article class="stat"><button class="stat-link" data-task-filter="review"><div class="stat-top">Awaiting review</div><div class="stat-value" id="taskReview">0</div><div class="stat-foot">Needs administrator attention</div></button></article>
+    <article class="stat"><button class="stat-link" data-task-filter="approved"><div class="stat-top">Approved</div><div class="stat-value" id="taskApproved">0</div><div class="stat-foot">Passed quality review</div></button></article>
+    <article class="stat"><button class="stat-link" data-task-filter="overdue"><div class="stat-top">Overdue</div><div class="stat-value" id="taskOverdue">0</div><div class="stat-foot">Past deadline and not approved</div></button></article>
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <div class="panel-head"><div><h2>Create a work task</h2><p class="muted">Link the task to an order and assign the appropriate staff role.</p></div></div>
+    <form id="taskForm" class="form-grid">
+      <label>Customer order<select id="taskOrder" required><option value="">Select an order</option><option>ZT-1001 · Jane Wanjiku · CV & Resume Preparation</option><option>ZT-1002 · Brian Otieno · Presentation Design</option><option>ZT-1003 · Mary Achieng · Typing & Document Formatting</option><option>ZT-1004 · Peter Kamau · Digital Design</option></select></label>
+      <label>Assigned staff role<select id="taskRole" required><option value="">Select role</option><option>CV Specialist</option><option>Graphic Designer</option><option>Presentation Designer</option><option>Document Formatter</option><option>Order Manager</option></select></label>
+      <label>Task title<input id="taskTitle" required maxlength="90" placeholder="e.g. Prepare first CV draft"></label>
+      <label>Deadline<input id="taskDeadline" type="date" required></label>
+      <label>Priority<select id="taskPriority"><option>Normal</option><option>High</option><option>Urgent</option><option>Low</option></select></label>
+      <label>Work instructions<textarea id="taskInstructions" rows="3" maxlength="600" placeholder="Describe the work required, files to use and important customer instructions."></textarea></label>
+      <div class="form-actions"><button class="action" type="submit">＋ Create task</button></div>
+    </form>
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <div class="panel-head"><div><h2 id="taskListTitle">All work tasks</h2><p class="muted" id="taskFilterNote">Tasks recorded in this browser preview.</p></div><button class="action secondary" id="showAllTasks" type="button">Show all</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Task</th><th>Order / Customer</th><th>Assigned role</th><th>Deadline</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead><tbody id="taskRows"><tr><td colspan="7" class="muted">No tasks created yet.</td></tr></tbody></table></div>
+  </div>
+  <div class="notice" style="margin-top:16px"><strong>Approval rule:</strong> Staff may submit completed work for review. Only the administrator should mark a task as Approved after checking quality. Customer delivery happens after that approval.</div>
+</div>
+<div class="section" id="deliveries">
+  <div class="welcome"><div><h1>Deliveries</h1><p>Prepare customer handovers and track delivery confirmation.</p></div><span class="badge">Delivery centre · V10 Preview</span></div>
+  <div class="notice"><strong>Preview limitation:</strong> Delivery entries are stored in this browser on this device only. This workspace does not send files, emails or WhatsApp messages. Always verify the recipient and file before sending through your chosen delivery channel.</div>
+  <div class="stats-grid" style="margin-top:16px">
+    <button class="stat-card" type="button" data-delivery-filter="all"><span>Total deliveries</span><strong id="deliveryTotal">0</strong><small>All handovers recorded</small></button>
+    <button class="stat-card" type="button" data-delivery-filter="Ready to send"><span>Ready to send</span><strong id="deliveryReady">0</strong><small>Awaiting customer handover</small></button>
+    <button class="stat-card" type="button" data-delivery-filter="Sent"><span>Sent</span><strong id="deliverySent">0</strong><small>Sent to customer</small></button>
+    <button class="stat-card" type="button" data-delivery-filter="Confirmed"><span>Confirmed</span><strong id="deliveryConfirmed">0</strong><small>Receipt confirmed</small></button>
+  </div>
+  <div class="grid-2" style="margin-top:16px">
+    <article class="panel">
+      <div class="panel-head"><h2 id="deliveryFormTitle">Record a delivery</h2><span class="muted">Handover details</span></div>
+      <form id="deliveryForm" class="form-grid">
+        <input type="hidden" id="deliveryEditId">
+        <label>Order reference<input id="deliveryOrder" required maxlength="40" placeholder="e.g. ZT-ORD-0004"></label>
+        <label>Customer name<input id="deliveryCustomer" required maxlength="80" placeholder="Customer full name"></label>
+        <label>Service delivered<input id="deliveryService" required maxlength="100" placeholder="e.g. CV & Resume Preparation"></label>
+        <label>Delivery method<select id="deliveryMethod" required><option value="">Select method</option><option>Email</option><option>WhatsApp</option><option>Other agreed method</option></select></label>
+        <label>Delivery status<select id="deliveryStatus"><option>Ready to send</option><option>Sent</option><option>Confirmed</option><option>Delivery issue</option></select></label>
+        <label>Date sent / prepared<input id="deliveryDate" type="date"></label>
+        <label class="full">File name or handover reference<input id="deliveryFile" maxlength="160" placeholder="e.g. Jane_Wanjiku_CV_Final.pdf"></label>
+        <label class="full">Delivery notes<textarea id="deliveryNotes" rows="3" maxlength="500" placeholder="Record the destination, confirmation or any follow-up required. Do not store passwords or sensitive information here."></textarea></label>
+        <div class="form-actions"><button class="btn primary" type="submit" id="deliverySaveBtn">Save delivery record</button><button class="btn secondary" type="button" id="deliveryCancelBtn" hidden>Cancel edit</button></div>
+      </form>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2>Delivery checklist</h2></div>
+      <ol style="padding-left:20px;line-height:1.9">
+        <li>Confirm the order is paid according to Zentora's payment policy.</li>
+        <li>Ensure the work passed administrator quality review.</li>
+        <li>Check the final file opens and is the correct version.</li>
+        <li>Verify the customer's agreed delivery address or WhatsApp contact.</li>
+        <li>Send the file using the agreed channel.</li>
+        <li>Record when it was sent and confirm the customer received it.</li>
+      </ol>
+      <div class="notice" style="margin-top:12px"><strong>Important:</strong> Never record a delivery as confirmed merely because it was sent. Update it when the customer acknowledges receipt or another reliable confirmation is obtained.</div>
+    </article>
+  </div>
+  <article class="panel" style="margin-top:16px">
+    <div class="panel-head"><div><h2>Delivery register</h2><p class="muted">Search, filter, edit and update demonstration handovers.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="deliverySearch" placeholder="Search order or customer" aria-label="Search deliveries"><select id="deliveryFilter" aria-label="Filter deliveries"><option value="all">All statuses</option><option>Ready to send</option><option>Sent</option><option>Confirmed</option><option>Delivery issue</option></select></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Service</th><th>Method</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="deliveryRows"><tr><td colspan="7">No delivery records yet.</td></tr></tbody></table></div>
+  </article>
+</div>
+<div class="section" id="staff">
+  <div class="welcome"><div><h1>Staff &amp; Roles</h1><p>Maintain the team directory and assign responsibilities.</p></div><span class="badge">Team workspace · V9 Preview</span></div>
+  <div class="notice"><strong>Preview limitation:</strong> Team entries are saved in this browser on this device only. This does not create real staff logins or enforce secure permissions. Real access control will require authenticated accounts and a backend.</div>
+  <div class="stats-grid" id="staffStats">
+    <button class="stat-card" type="button" data-staff-filter="all"><span>Total team members</span><strong id="staffTotal">0</strong><small>All directory entries</small></button>
+    <button class="stat-card" type="button" data-staff-filter="Active"><span>Active</span><strong id="staffActive">0</strong><small>Available team members</small></button>
+    <button class="stat-card" type="button" data-staff-filter="Inactive"><span>Inactive</span><strong id="staffInactive">0</strong><small>Deactivated entries</small></button>
+  </div>
+  <div class="grid-2" style="margin-top:16px">
+    <article class="panel">
+      <div class="panel-head"><h2 id="staffFormTitle">Add team member</h2><span class="muted">Directory</span></div>
+      <form id="staffForm" class="form-grid">
+        <input type="hidden" id="staffEditId">
+        <label>Full name<input id="staffName" required maxlength="80" placeholder="e.g. Alex Otieno"></label>
+        <label>Email address<input id="staffEmail" type="email" required maxlength="120" placeholder="name@example.com"></label>
+        <label>Assigned role<select id="staffRole" required>
+          <option value="">Select role</option><option>CV Specialist</option><option>Graphic Designer</option><option>Presentation Designer</option><option>Document Formatter</option><option>Order Manager</option><option>Content Editor</option><option>Finance Officer</option>
+        </select></label>
+        <label>Team status<select id="staffStatus"><option>Active</option><option>Inactive</option></select></label>
+        <div class="form-actions"><button class="btn primary" type="submit" id="staffSaveBtn">Save team member</button><button class="btn secondary" type="button" id="staffCancelBtn" hidden>Cancel edit</button></div>
+      </form>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2>Role responsibility guide</h2></div>
+      <div class="table-wrap"><table><thead><tr><th>Role</th><th>Typical responsibility</th></tr></thead><tbody>
+      <tr><td>CV Specialist</td><td>Prepare and review CVs</td></tr><tr><td>Graphic Designer</td><td>Create visual designs</td></tr><tr><td>Presentation Designer</td><td>Prepare slide decks</td></tr><tr><td>Document Formatter</td><td>Format documents</td></tr><tr><td>Order Manager</td><td>Coordinate order progress</td></tr><tr><td>Content Editor</td><td>Update approved site content</td></tr><tr><td>Finance Officer</td><td>Assist with payment records</td></tr>
+      </tbody></table></div>
+      <p class="muted" style="margin-top:12px">The administrator retains final authority over payments, quotations, customer data, publishing and quality approval.</p>
+    </article>
+  </div>
+  <article class="panel" style="margin-top:16px">
+    <div class="panel-head"><div><h2>Team directory</h2><p class="muted">Edit roles, change status or remove a demonstration entry.</p></div><select id="staffFilter" aria-label="Filter team members"><option value="all">All members</option><option>Active</option><option>Inactive</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="staffRows"><tr><td colspan="5">No team members added yet.</td></tr></tbody></table></div>
+  </article>
+  <div class="notice" style="margin-top:16px"><strong>Access principle:</strong> Assigning a role here is for planning only. Never share passwords or sensitive customer/payment information through this prototype. Real staff permissions will be configured on the secure backend.</div>
+</div>
+<div class="section" id="services">
+  <div class="welcome"><div><h1>Services & Content</h1><p>Maintain the service catalogue and prepare website announcements.</p></div><span class="badge">Local preview workspace</span></div>
+  <div class="notice"><strong>Preview limitation:</strong> Changes are saved in this browser on this device only. They do not update the public Zentora website. Publishing will require secure administrator access and a connected content database.</div>
+  <div class="stats payment-stats" style="margin-bottom:16px">
+    <article class="stat"><div class="stat-link"><div class="stat-top">Total services</div><strong id="scServiceTotal">0</strong><small>Catalogue entries</small></div></article>
+    <article class="stat"><div class="stat-link"><div class="stat-top">Active services</div><strong id="scServiceActive">0</strong><small>Marked available</small></div></article>
+    <article class="stat"><div class="stat-link"><div class="stat-top">Content drafts</div><strong id="scDraftTotal">0</strong><small>Not published</small></div></article>
+    <article class="stat"><div class="stat-link"><div class="stat-top">Published previews</div><strong id="scPublishedTotal">0</strong><small>Preview status only</small></div></article>
+  </div>
+  <div class="sc-layout">
+    <article class="panel">
+      <div class="panel-head"><div><h2 id="scServiceFormTitle">Add a service</h2><div class="muted">Update the catalogue details.</div></div></div>
+      <form id="scServiceForm" class="sc-form">
+        <input type="hidden" id="scServiceId">
+        <label>Service name<input id="scServiceName" required maxlength="80" placeholder="e.g. CV & Resume Preparation"></label>
+        <label>Category<select id="scServiceCategory"><option>Document Services</option><option>Design Services</option><option>Learning Hub</option><option>Agriculture</option><option>Digital Products</option><option>Other</option></select></label>
+        <label class="full">Short description<textarea id="scServiceDescription" rows="2" required maxlength="240" placeholder="A concise description customers can understand."></textarea></label>
+        <label class="full">What's included<textarea id="scServiceIncludes" rows="3" placeholder="List the main items included in this service."></textarea></label>
+        <label>Availability<select id="scServiceStatus"><option>Active</option><option>Inactive</option></select></label>
+        <label>Pricing approach<select id="scServicePricing"><option>Quotation-based</option><option>Fixed price</option><option>Free resource</option></select></label>
+        <div class="full sc-actions"><button class="action" id="scServiceSave" type="submit">Save service</button><button class="action secondary" id="scServiceCancel" type="button" hidden>Cancel edit</button></div>
+      </form>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><div><h2 id="scContentFormTitle">Create a website announcement</h2><div class="muted">Prepare notices or updates for later publishing.</div></div></div>
+      <form id="scContentForm" class="sc-form">
+        <input type="hidden" id="scContentId">
+        <label class="full">Announcement title<input id="scContentTitle" required maxlength="100" placeholder="e.g. New service now available"></label>
+        <label class="full">Message<textarea id="scContentBody" rows="4" required maxlength="600" placeholder="Write a clear customer-facing update."></textarea></label>
+        <label>Content type<select id="scContentType"><option>Announcement</option><option>Learning Hub update</option><option>Agriculture update</option><option>Digital Products update</option><option>General notice</option></select></label>
+        <label>Status<select id="scContentStatus"><option>Draft</option><option>Published preview</option></select></label>
+        <div class="full sc-actions"><button class="action" type="submit" id="scContentSave">Save content</button><button class="action secondary" type="button" id="scContentCancel" hidden>Cancel edit</button></div>
+      </form>
+    </article>
+  </div>
+  <article class="panel" style="margin-bottom:16px">
+    <div class="panel-head"><div><h2>Service catalogue</h2><div class="muted">Edit details or change availability in this preview.</div></div><div class="sc-toolbar"><input id="scServiceSearch" placeholder="Search services" aria-label="Search services"><select id="scServiceFilter" aria-label="Filter services"><option value="all">All services</option><option>Active</option><option>Inactive</option></select></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Service</th><th>Category</th><th>Pricing</th><th>Status</th><th>Actions</th></tr></thead><tbody id="scServiceRows"></tbody></table></div>
+  </article>
+  <article class="panel">
+    <div class="panel-head"><div><h2>Website content drafts</h2><div class="muted">Saved announcements and section updates.</div></div><div class="sc-toolbar"><select id="scContentFilter" aria-label="Filter content"><option value="all">All content</option><option>Draft</option><option>Published preview</option></select></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Last updated</th><th>Actions</th></tr></thead><tbody id="scContentRows"></tbody></table></div>
+  </article>
+  <div class="notice" style="margin-top:16px"><strong>Publishing safeguard:</strong> “Published preview” only changes the label in this prototype. It does not publish anything online. Review spelling, prices, links and customer-facing claims before any real website update.</div>
+</div>
+
+<div class="section" id="reports">
+  <div class="welcome"><div><h1>Reports & Business Analytics</h1><p>Review order activity, service demand and payment performance.</p></div></div>
+  <div class="notice"><strong>Preview data:</strong> These figures are illustrative demonstration records, not live Zentora sales or verified payments. Live reporting requires the secure database and payment records.</div>
+  <div class="sc-stats" style="margin:16px 0">
+    <article class="stat"><button class="stat-link rp-stat-link" type="button" data-rp-view="all" aria-label="View all orders in report"><div class="stat-top">Orders in report <span aria-hidden="true">↗</span></div><strong id="rpOrders">12</strong><small>Tap to view all matching orders</small></button></article>
+    <article class="stat"><button class="stat-link rp-stat-link" type="button" data-rp-view="completed" aria-label="View completed orders"><div class="stat-top">Completed orders <span aria-hidden="true">↗</span></div><strong id="rpCompleted">4</strong><small>Tap to view delivered orders</small></button></article>
+    <article class="stat"><button class="stat-link rp-stat-link" type="button" data-rp-view="revenue" aria-label="View orders contributing to confirmed revenue"><div class="stat-top">Confirmed revenue <span aria-hidden="true">↗</span></div><strong id="rpRevenue">KSh 4,500</strong><small>Tap to view paid orders</small></button></article>
+    <article class="stat"><button class="stat-link rp-stat-link" type="button" data-rp-view="pending" aria-label="View orders awaiting payment"><div class="stat-top">Awaiting payment <span aria-hidden="true">↗</span></div><strong id="rpPending">3</strong><small>Tap to view pending payments</small></button></article>
+  </div>
+  <article class="panel" style="margin-bottom:16px">
+    <div class="panel-head"><div><h2>Report filters</h2><p class="muted">Filter the sample report by date range and service.</p></div></div>
+    <div class="sc-form">
+      <label>From date<input type="date" id="rpFrom"></label>
+      <label>To date<input type="date" id="rpTo"></label>
+      <label>Service<select id="rpService"><option value="all">All services</option><option>CV & Resume Preparation</option><option>Typing & Document Formatting</option><option>Presentation Design</option><option>Digital Design</option></select></label>
+      <div class="sc-actions"><button class="action" id="rpApply" type="button">Apply filters</button><button class="action secondary" id="rpReset" type="button">Reset</button><button class="action secondary" id="rpExport" type="button">Export CSV</button></div>
+    </div>
+  </article>
+  <div class="grid" style="margin-bottom:16px">
+    <article class="panel"><div class="panel-head"><div><h2>Orders by status</h2><p class="muted">Count of sample orders in each stage.</p></div></div><div id="rpStatusBreakdown" class="rp-bars"></div></article>
+    <article class="panel"><div class="panel-head"><div><h2>Demand by service</h2><p class="muted">Number of sample requests per service.</p></div></div><div id="rpServiceBreakdown" class="rp-bars"></div></article>
+  </div>
+  <article class="panel" id="rpDetailsPanel"><div class="panel-head"><div><h2 id="rpDetailHeading">Filtered order report</h2><p class="muted" id="rpDetailHint">Illustrative rows for testing filters and export.</p></div><button class="action secondary" id="rpShowAll" type="button" hidden>Show all filtered orders</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Service</th><th>Status</th><th>Payment</th><th>Amount (KSh)</th><th>Date</th></tr></thead><tbody id="rpRows"></tbody></table></div>
+  </article>
+</div>
+<div class="section" id="settings">
+ <div class="welcome"><div><h1>Settings & System Configuration</h1><p>Manage the Zentora profile and preferences used in this dashboard preview.</p></div></div>
+ <div class="notice"><strong>Preview limitation:</strong> These settings are stored only in this browser on this device. They do not change the public website, M-Pesa account, staff permissions or live customer records.</div>
+ <div class="grid" style="margin-bottom:16px">
+  <article class="panel"><div class="panel-head"><div><h2>Administrator profile</h2><p class="muted">The display name appears in the dashboard greeting.</p></div></div>
+   <div class="form-grid">
+    <div class="field-block"><label for="setAdminName">Administrator display name</label><input id="setAdminName" maxlength="60" placeholder="Administrator"></div>
+    <div class="field-block"><label for="setAdminEmail">Administrator email</label><input id="setAdminEmail" type="email" maxlength="120" placeholder="name@example.com"></div>
+   </div>
+  </article>
+  <article class="panel"><div class="panel-head"><div><h2>Business profile</h2><p class="muted">Contact details for reference in the admin workspace.</p></div></div>
+   <div class="form-grid">
+    <div class="field-block"><label for="setBusinessName">Business name</label><input id="setBusinessName" maxlength="80" value="Zentora"></div>
+    <div class="field-block"><label for="setBusinessEmail">Customer support email</label><input id="setBusinessEmail" type="email" maxlength="120" value="zentorahub.official@gmail.com"></div>
+    <div class="field-block full"><label for="setWhatsApp">Official WhatsApp Business number</label><input id="setWhatsApp" maxlength="25" value="+254183882252"><small class="muted">Use international format, including country code.</small></div>
+   </div>
+  </article>
+ </div>
+ <div class="grid" style="margin-bottom:16px">
+  <article class="panel"><div class="panel-head"><div><h2>Regional preferences</h2><p class="muted">Used for display preferences in this preview.</p></div></div>
+   <div class="form-grid">
+    <div class="field-block"><label for="setCurrency">Display currency</label><select id="setCurrency"><option value="KES">Kenyan Shilling (KSh)</option></select></div>
+    <div class="field-block"><label for="setTimezone">Business time zone</label><select id="setTimezone"><option value="Africa/Nairobi">East Africa Time (Nairobi, UTC+3)</option></select></div>
+   </div>
+   <div class="field-block" style="margin-top:15px"><label class="check-row" style="display:flex;align-items:center;gap:9px"><input id="setCompact" type="checkbox"> Use compact table rows where supported</label></div>
+  </article>
+  <article class="panel"><div class="panel-head"><div><h2>Dashboard preferences</h2><p class="muted">Local display preferences only.</p></div></div>
+   <div class="field-block"><label class="check-row" style="display:flex;align-items:center;gap:9px"><input id="setGreeting" type="checkbox" checked> Show time-based welcome greeting</label></div>
+   <div class="field-block"><label class="check-row" style="display:flex;align-items:center;gap:9px"><input id="setConfirm" type="checkbox" checked> Ask for confirmation before resetting settings</label></div>
+   <p class="muted" style="margin-top:14px">Notification delivery and login security are not active in this offline prototype.</p>
+  </article>
+ </div>
+ <article class="panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>System status</h2><p class="muted">What is and is not connected at this stage.</p></div></div>
+  <div class="table-wrap"><table style="min-width:0"><thead><tr><th>System component</th><th>Current status</th></tr></thead><tbody>
+   <tr><td>Public website order integration</td><td><span class="status progress">Not connected</span></td></tr>
+   <tr><td>Central customer database</td><td><span class="status progress">Not connected</span></td></tr>
+   <tr><td>Secure administrator sign-in</td><td><span class="status progress">Not configured</span></td></tr>
+   <tr><td>Live M-Pesa payment verification</td><td><span class="status progress">Manual process</span></td></tr>
+   <tr><td>Browser preview preferences</td><td><span class="status done">Available on this device</span></td></tr>
+  </tbody></table></div>
+ </article>
+ <article class="panel"><div class="panel-head"><div><h2>Save and manage settings</h2><p class="muted">Save your preferences or export a small settings backup.</p></div></div>
+  <div class="sc-actions" style="display:flex;gap:9px;flex-wrap:wrap"><button class="action" type="button" id="setSave">Save settings</button><button class="action secondary" type="button" id="setExport">Export settings backup</button><button class="action secondary" type="button" id="setReset">Reset settings</button></div>
+  <p id="setMessage" class="muted" role="status" aria-live="polite" style="margin-top:12px">Settings have not been changed in this session.</p>
+ </article>
+</div>
+
+<div class="section" id="backend">
+ <div class="welcome"><div><h1>Backend & Database Preparation</h1><p>Prepare the private admin system for secure, shared business records.</p></div><span class="badge">V15 · Preparation stage</span></div>
+ <div class="notice"><strong>Important:</strong> This page is a preparation checklist, not a live connection. No database, administrator login, staff accounts or customer records have been created by this preview.</div>
+ <div class="grid" style="margin-bottom:16px">
+  <article class="panel"><div class="panel-head"><div><h2>Recommended backend direction</h2><p class="muted">Proposed platform for the next implementation stage</p></div></div>
+   <h3 style="color:var(--navy);margin:4px 0 8px">Supabase + PostgreSQL</h3>
+   <p class="muted">This fits the PostgreSQL database blueprint already included in the master project. It can provide database, administrator authentication, private file storage and server-side functions under one platform.</p>
+   <p><strong>Starting cost:</strong> Free tier available for development and testing.</p>
+   <p class="muted">Free tier currently includes 500 MB database, 1 GB file storage and 5 GB egress. Free projects may pause after one week of inactivity. Treat this as a development starting point, not a guaranteed production hosting plan.</p>
+   <p><a href="https://supabase.com" target="_blank" rel="noopener">Open Supabase official website ↗</a> · <a href="https://supabase.com/pricing" target="_blank" rel="noopener">Check current pricing ↗</a></p>
+  </article>
+  <article class="panel"><div class="panel-head"><div><h2>What must be built before live use</h2><p class="muted">No shortcuts around security</p></div></div>
+   <ul style="padding-left:19px;margin:8px 0;color:var(--ink);font-size:13px;line-height:1.9">
+    <li>Real administrator sign-in and password recovery</li><li>Role-based permissions enforced by the backend</li><li>Database row-level security policies</li><li>Private file storage and expiring file access</li><li>Server-side validation and audit records</li><li>Backup and restore testing</li><li>Public website order-form integration</li>
+   </ul>
+  </article>
+ </div>
+ <article class="panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>Implementation sequence</h2><p class="muted">Complete these in order; do not expose live customer data until security is verified.</p></div></div>
+  <div class="table-wrap"><table style="min-width:0"><thead><tr><th>Stage</th><th>Work</th><th>Status</th></tr></thead><tbody>
+   <tr><td>1</td><td>Create the owner-controlled backend account and project</td><td><span class="status progress">Not started</span></td></tr>
+   <tr><td>2</td><td>Review and adapt database schema and migrations</td><td><span class="status progress">Prepared as draft only</span></td></tr>
+   <tr><td>3</td><td>Implement authentication and secure role permissions</td><td><span class="status progress">Not started</span></td></tr>
+   <tr><td>4</td><td>Connect admin dashboard to protected database APIs</td><td><span class="status progress">Not started</span></td></tr>
+   <tr><td>5</td><td>Connect public customer order form and private file uploads</td><td><span class="status progress">Not started</span></td></tr>
+   <tr><td>6</td><td>Test permissions, backups, mobile use and complete order flow</td><td><span class="status progress">Not started</span></td></tr>
+  </tbody></table></div>
+ </article>
+ <div class="notice"><strong>Security rule:</strong> Never paste a Supabase service-role/secret key into this HTML, a public website file, WhatsApp or this chat. Only a publishable key belongs in browser code, and only after every exposed table has carefully tested Row Level Security policies. Secret keys must stay on a trusted server.</div>
+ <article class="panel"><div class="panel-head"><div><h2>Files included in this master project</h2><p class="muted">Use these as developer handover documents, not as a one-click deployment.</p></div></div><ul style="padding-left:19px;font-size:13px;line-height:1.9"><li><code>database/schema.sql</code> — proposed PostgreSQL structure, not yet approved for production</li><li><code>docs/BACKEND_SETUP_PLAN.md</code> — owner-friendly setup sequence</li><li><code>docs/SECURITY_CHECKLIST.md</code> — security requirements before real customer data</li><li><code>config/.env.example</code> — placeholder environment variable names only; contains no secrets</li></ul></article>
+</div>
+
+<div class="modal-backdrop" id="orderModal" hidden>
+  <section class="order-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="panel-head"><div><h2 id="detailTitle">Order details</h2><div class="muted" id="detailOrderId"></div></div><button class="close-modal" id="closeOrderModal" aria-label="Close order details">×</button></div>
+    <div class="detail-grid" id="orderDetailFields"></div>
+    <div class="field-block"><label for="assignedStaff">Assign to staff member</label>
+      <select id="assignedStaff"><option value="Unassigned">Unassigned</option><option>CV Specialist (demo)</option><option>Presentation Designer (demo)</option><option>Document Formatting Specialist (demo)</option><option>Order Manager (demo)</option></select>
+    </div>
+    <div class="field-block"><label for="orderStatus">Update work status</label>
+      <select id="orderStatus"><option value="new">New request</option><option value="review">Reviewing</option><option value="quote">Quote sent</option><option value="approval">Awaiting customer approval</option><option value="payment">Awaiting payment</option><option value="progress">In progress</option><option value="quality">Quality check</option><option value="ready">Ready to deliver</option><option value="completed">Delivered</option><option value="cancelled">Cancelled</option></select>
+    </div>
+    <div class="notice" style="margin:14px 0 0">Preview only: changes are held in this browser session. No real customer, staff or order records are changed.</div>
+    <div class="modal-actions"><button class="action secondary" id="cancelOrderEdit">Close</button><button class="action" id="saveOrderEdit">Save demo changes</button></div>
+  </section>
+</div>
+<div class="footer-note">Zentora Admin Dashboard · Interface concept · Developed by BonVic Tech</div></div></main></div>
+<script>
+
+// Personalised time-based greeting. In the live dashboard, administratorName
+// will be populated from the authenticated administrator's profile.
+const administratorName = (JSON.parse(localStorage.getItem("zentora_v13_settings") || "{}").adminName || "Administrator").trim() || "Administrator"; // Local preview name only; live authentication is not connected.
+function updateWelcomeGreeting(){
+  const hour = new Date().getHours();
+  const greeting = hour >= 5 && hour < 12 ? "Good morning"
+    : hour >= 12 && hour < 17 ? "Good afternoon"
+    : "Good evening";
+  const heading = document.getElementById("welcomeGreeting");
+  if (heading) heading.textContent = `${greeting}, ${administratorName} 👋`;
+  const avatar = document.querySelector(".avatar");
+  if (avatar) avatar.textContent = administratorName.trim().charAt(0).toUpperCase() || "A";
+}
+updateWelcomeGreeting();
+setInterval(updateWelcomeGreeting, 60000);
+
+const labels={overview:'Overview',orders:'Customer Orders',customers:'Customers',quotes:'Quotations',payments:'Payments',work:'Work Management',deliveries:'Deliveries',staff:'Staff & Roles',services:'Services & Content',reports:'Reports',settings:'Settings',backend:'Backend Preparation'};
+const filterNames={all:'All sample orders',new:'New orders',progress:'Orders in progress',completed:'Completed orders'};
+let currentPage='overview', currentFilter='all';
+function renderPage(id,filter='all'){
+  currentPage=labels[id]?id:'overview';
+  currentFilter=filter;
+  document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===currentPage));
+  document.querySelectorAll('.nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===currentPage));
+  document.getElementById('crumb').textContent=labels[currentPage];
+  document.getElementById('sidebar').classList.remove('open');
+  if(currentPage==='orders'){
+    document.getElementById('orderFilterLabel').textContent=filterNames[filter];
+    document.getElementById('orderListTitle').textContent=filterNames[filter];
+    let shown=0;
+    document.querySelectorAll('#orderRows tr').forEach(row=>{const match=filter==='all'||row.dataset.status===filter;row.hidden=!match;if(match)shown++;});
+    document.getElementById('orderFilterNote').textContent=shown+' example record(s) shown in this preview. Dashboard totals are illustrative and are not live order counts.';
+  }
+  window.scrollTo(0,0);
+}
+function navigate(id,filter='all'){
+  const state={page:labels[id]?id:'overview',filter};
+  history.pushState(state,'','#'+state.page+(state.page==='orders'?'?filter='+filter:''));
+  renderPage(state.page,state.filter);
+}
+history.replaceState({page:'overview',filter:'all'},'','#overview');
+function showPage(id){navigate(id,'all');}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page,'all')));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.goto,'all')));
+document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+function filterOrders(filter){navigate('orders',filter);}
+document.querySelectorAll('[data-order-filter]').forEach(b=>b.addEventListener('click',()=>filterOrders(b.dataset.orderFilter)));
+document.getElementById('clearOrderFilter').addEventListener('click',()=>filterOrders('all'));
+
+const orderModal=document.getElementById('orderModal');
+let activeOrderRow=null;
+const statusInfo={
+  new:{label:'New request',className:'new',filter:'new'},
+  review:{label:'Reviewing',className:'progress',filter:'progress'},
+  quote:{label:'Quote sent',className:'progress',filter:'progress'},
+  approval:{label:'Awaiting customer approval',className:'progress',filter:'progress'},
+  payment:{label:'Awaiting payment',className:'progress',filter:'progress'},
+  progress:{label:'In progress',className:'progress',filter:'progress'},
+  quality:{label:'Quality check',className:'progress',filter:'progress'},
+  ready:{label:'Ready to deliver',className:'progress',filter:'progress'},
+  completed:{label:'Delivered',className:'done',filter:'completed'},
+  cancelled:{label:'Cancelled',className:'',filter:'completed'}
+};
+
+// Order workflow changes are retained in this browser preview.
+const orderStoreKey='zentora_preview_order_updates_v1';
+let savedOrderUpdates={};
+try{
+  const stored=JSON.parse(localStorage.getItem(orderStoreKey)||'{}');
+  if(stored && typeof stored==='object' && !Array.isArray(stored)) savedOrderUpdates=stored;
+}catch(e){savedOrderUpdates={};}
+function persistOrderUpdate(row){
+  const id=row.dataset.id;
+  if(!id)return;
+  savedOrderUpdates[id]={assignee:row.dataset.assignee||'Unassigned',workflow:row.dataset.workflow||'new'};
+  try{localStorage.setItem(orderStoreKey,JSON.stringify(savedOrderUpdates));}
+  catch(e){alert('The order change could not be saved. Browser storage may be unavailable or full.');}
+}
+function applySavedOrderUpdates(){
+  document.querySelectorAll('#orderRows tr[data-id]').forEach(row=>{
+    const saved=savedOrderUpdates[row.dataset.id];
+    if(!saved)return;
+    row.dataset.assignee=saved.assignee||'Unassigned';
+    row.dataset.workflow=statusInfo[saved.workflow]?saved.workflow:'new';
+    const info=statusInfo[row.dataset.workflow];
+    row.dataset.status=info.filter;
+    const cell=row.querySelector('.status-cell');
+    if(cell)cell.innerHTML=`<span class="status ${info.className}">${info.label}</span>`;
+  });
+}
+applySavedOrderUpdates();
+function openOrderDetails(row){
+  activeOrderRow=row;
+  const d=row.dataset;
+  document.getElementById('detailOrderId').textContent=d.id;
+  const fields=[
+    ['Customer',d.customer],['Email',d.email],['Phone / WhatsApp',d.phone],
+    ['Service',d.service],['Date received',d.received],['Deadline',d.deadline],
+    ['Delivery method',d.delivery],['Files',d.files],
+    ['Customer instructions',d.instructions,'wide']
+  ];
+  document.getElementById('orderDetailFields').innerHTML=fields.map(([label,value,wide])=>`<div class="detail-item ${wide||''}"><small>${escapeHtml(label)}</small><strong>${escapeHtml(value)}</strong></div>`).join('');
+  document.getElementById('assignedStaff').value=d.assignee||'Unassigned';
+  document.getElementById('orderStatus').value=d.workflow||({new:'new',progress:'progress',completed:'completed'}[d.status]||'new');
+  orderModal.hidden=false;
+}
+function closeOrderDetails(){orderModal.hidden=true;activeOrderRow=null;}
+document.getElementById('orderRows').addEventListener('click',event=>{
+  const button=event.target.closest('.order-details');
+  if(button)openOrderDetails(button.closest('tr'));
+});
+document.getElementById('closeOrderModal').addEventListener('click',closeOrderDetails);
+document.getElementById('cancelOrderEdit').addEventListener('click',closeOrderDetails);
+orderModal.addEventListener('click',event=>{if(event.target===orderModal)closeOrderDetails();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!orderModal.hidden)closeOrderDetails();});
+document.getElementById('saveOrderEdit').addEventListener('click',()=>{
+  if(!activeOrderRow)return;
+  const assignee=document.getElementById('assignedStaff').value;
+  const workflow=document.getElementById('orderStatus').value;
+  const info=statusInfo[workflow];
+  activeOrderRow.dataset.assignee=assignee;
+  activeOrderRow.dataset.workflow=workflow;
+  activeOrderRow.dataset.status=info.filter;
+  persistOrderUpdate(activeOrderRow);
+  const cell=activeOrderRow.querySelector('.status-cell');
+  cell.innerHTML=`<span class="status ${info.className}">${info.label}</span>`;
+  document.getElementById('orderFilterNote').textContent='Demo changes saved in this browser on this device. They are not sent to staff or stored in a live database.';
+  closeOrderDetails();
+  renderPage('orders',currentFilter);
+});
+
+
+// Quotation workspace: browser-preview records only, not a connected database.
+const demoOrderData={
+  "ZT-DEMO-001":{customer:"Sample Customer A",email:"customer.a@example.com",phone:"0700000001",service:"CV & Resume Preparation",scope:"Prepare and format a professional CV for entry-level job applications."},
+  "ZT-DEMO-002":{customer:"Sample Customer B",email:"customer.b@example.com",phone:"0700000002",service:"Presentation Design",scope:"Design a clean 10-slide presentation using the customer-provided outline."},
+  "ZT-DEMO-003":{customer:"Sample Customer C",email:"customer.c@example.com",phone:"0700000003",service:"Typing & Document Formatting",scope:"Format the supplied report with consistent headings, spacing and page numbering."}
+};
+const quoteStoreKey='zentora_preview_quotations_v1';
+let quoteRecords=[];
+try{
+  const storedQuotes=JSON.parse(localStorage.getItem(quoteStoreKey)||'[]');
+  if(Array.isArray(storedQuotes))quoteRecords=storedQuotes.filter(q=>q&&typeof q==='object'&&q.id);
+}catch(e){quoteRecords=[];}
+let quoteSequence=quoteRecords.reduce((max,q)=>{
+  const match=String(q.id||'').match(/^ZT-Q-(\d+)$/);
+  return match?Math.max(max,Number(match[1])+1):max;
+},1);
+function saveQuoteRecords(){
+  try{localStorage.setItem(quoteStoreKey,JSON.stringify(quoteRecords));}
+  catch(e){alert('Quotation changes could not be saved. Browser storage may be unavailable or full.');}
+}
+const quoteOrder=document.getElementById('quoteOrder');
+if(quoteOrder){
+  quoteOrder.addEventListener('change',()=>{
+    const d=demoOrderData[quoteOrder.value];
+    if(!d)return;
+    document.getElementById('quoteCustomer').value=d.customer;
+    document.getElementById('quoteEmail').value=d.email;
+    document.getElementById('quotePhone').value=d.phone;
+    document.getElementById('quoteService').value=d.service;
+    document.getElementById('quoteScope').value=d.scope;
+  });
+}
+function escapeHtml(value){
+  return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function renderQuotes(){
+  const body=document.getElementById('quoteRows');
+  if(!body)return;
+  body.innerHTML='';
+  if(!quoteRecords.length)body.innerHTML='<tr><td colspan="7" class="muted">No quotations created yet.</td></tr>';
+  quoteRecords.forEach(q=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><strong>${q.id}</strong></td><td>${escapeHtml(q.order)}</td><td>${escapeHtml(q.customer)}</td><td>KSh ${Number(q.amount).toLocaleString('en-KE')}</td><td>${escapeHtml(q.validity)}</td><td><span class="status ${q.status}">${q.status[0].toUpperCase()+q.status.slice(1)}</span></td><td><div class="quote-actions"><button class="action secondary" data-quote-copy="${q.id}">Copy message</button><button class="action secondary" data-quote-status="${q.id}">Update status</button></div></td>`;
+    body.appendChild(tr);
+  });
+  document.getElementById('quoteCount').textContent=`${quoteRecords.length} quotation${quoteRecords.length===1?'':'s'}`;
+}
+renderQuotes();
+document.getElementById('quoteForm')?.addEventListener('submit',event=>{
+  event.preventDefault();
+  const q={
+    id:`ZT-Q-${String(quoteSequence++).padStart(4,'0')}`,
+    order:document.getElementById('quoteOrder').value,
+    customer:document.getElementById('quoteCustomer').value.trim(),
+    email:document.getElementById('quoteEmail').value.trim(),
+    phone:document.getElementById('quotePhone').value.trim(),
+    service:document.getElementById('quoteService').value.trim(),
+    amount:document.getElementById('quoteAmount').value,
+    turnaround:document.getElementById('quoteTurnaround').value.trim(),
+    validity:document.getElementById('quoteValidity').value,
+    scope:document.getElementById('quoteScope').value.trim(),
+    terms:document.getElementById('quoteTerms').value.trim(),
+    status:'draft'
+  };
+  if(!q.order){alert('Select the customer order first.');return;}
+  quoteRecords.unshift(q);
+  saveQuoteRecords();
+  renderQuotes();
+  event.target.reset();
+  alert(`Quotation ${q.id} created as a draft. Review it before sharing with the customer.`);
+});
+document.getElementById('quoteRows')?.addEventListener('click',async event=>{
+  const copyButton=event.target.closest('[data-quote-copy]');
+  const statusButton=event.target.closest('[data-quote-status]');
+  if(copyButton){
+    const q=quoteRecords.find(x=>x.id===copyButton.dataset.quoteCopy);
+    if(!q)return;
+    const message=`ZENTORA — SERVICE QUOTATION\nQuotation: ${q.id}\nOrder: ${q.order}\nCustomer: ${q.customer}\nService: ${q.service}\nAmount: KSh ${Number(q.amount).toLocaleString('en-KE')}\nEstimated turnaround: ${q.turnaround}\nValid until: ${q.validity}\n\nScope of work:\n${q.scope}${q.terms?'\n\nAdditional terms:\n'+q.terms:''}\n\nPlease reply to approve this quotation. Work begins after approval and confirmed payment.`;
+    try{await navigator.clipboard.writeText(message);alert('Quotation message copied. You can paste it into WhatsApp or email after reviewing it.');}
+    catch(e){window.prompt('Copy this quotation message:',message);}
+  }
+  if(statusButton){
+    const q=quoteRecords.find(x=>x.id===statusButton.dataset.quoteStatus);
+    if(!q)return;
+    const choice=prompt('Enter status: draft, sent, accepted or declined',q.status);
+    if(choice&&['draft','sent','accepted','declined'].includes(choice.trim().toLowerCase())){q.status=choice.trim().toLowerCase();saveQuoteRecords();renderQuotes();}
+    else if(choice)alert('Please use draft, sent, accepted or declined.');
+  }
+});
+
+window.addEventListener('popstate',event=>{
+  const state=event.state||{page:'overview',filter:'all'};
+  renderPage(state.page,state.filter||'all');
+});
+
+// V13 Settings: local browser preferences only; not connected to a production account.
+(function(){
+ const key='zentora_v13_settings';
+ const ids=['setAdminName','setAdminEmail','setBusinessName','setBusinessEmail','setWhatsApp','setCurrency','setTimezone','setCompact','setGreeting','setConfirm'];
+ const el=id=>document.getElementById(id);
+ const defaults={adminName:'Administrator',adminEmail:'',businessName:'Zentora',businessEmail:'zentorahub.official@gmail.com',whatsApp:'+254183882252',currency:'KES',timezone:'Africa/Nairobi',compact:false,greeting:true,confirmReset:true};
+ function read(){try{return {...defaults,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(e){return {...defaults}}}
+ function fill(){const d=read();const map={setAdminName:'adminName',setAdminEmail:'adminEmail',setBusinessName:'businessName',setBusinessEmail:'businessEmail',setWhatsApp:'whatsApp',setCurrency:'currency',setTimezone:'timezone',setCompact:'compact',setGreeting:'greeting',setConfirm:'confirmReset'};Object.entries(map).forEach(([id,k])=>{if(el(id)){if(el(id).type==='checkbox')el(id).checked=!!d[k];else el(id).value=d[k]??'';}})}
+ function collect(){return {adminName:el('setAdminName').value.trim()||'Administrator',adminEmail:el('setAdminEmail').value.trim(),businessName:el('setBusinessName').value.trim()||'Zentora',businessEmail:el('setBusinessEmail').value.trim(),whatsApp:el('setWhatsApp').value.trim(),currency:el('setCurrency').value,timezone:el('setTimezone').value,compact:el('setCompact').checked,greeting:el('setGreeting').checked,confirmReset:el('setConfirm').checked};}
+ function message(t){el('setMessage').textContent=t;}
+ fill();
+ el('setSave').addEventListener('click',()=>{const d=collect();if(d.adminEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.adminEmail)){message('Please enter a valid administrator email address.');el('setAdminEmail').focus();return;}if(d.businessEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.businessEmail)){message('Please enter a valid customer support email address.');el('setBusinessEmail').focus();return;}try{localStorage.setItem(key,JSON.stringify(d));message('Settings saved on this browser and device. Refreshing will retain these preferences in this browser.');const profile=document.querySelector('.profile strong');if(profile)profile.textContent=d.adminName;const avatar=document.querySelector('.profile .avatar');if(avatar)avatar.textContent=(d.adminName[0]||'A').toUpperCase();const heading=document.getElementById('welcomeGreeting');if(heading&&d.greeting){const h=new Date().getHours(),g=h>=5&&h<12?'Good morning':h>=12&&h<17?'Good afternoon':'Good evening';heading.textContent=`${g}, ${d.adminName} 👋`;}else if(heading){heading.textContent='Welcome to Zentora 👋';}}catch(e){message('Could not save settings. Browser storage may be unavailable or full.');}});
+ el('setExport').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({product:'Zentora Admin Dashboard Preview',exportedAt:new Date().toISOString(),settings:collect(),notice:'Settings-only backup. This does not include orders, payments, staff, tasks or other dashboard records.'},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='zentora_settings_backup.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);message('Settings backup exported. It contains preferences only, not business records.');});
+ el('setReset').addEventListener('click',()=>{const d=read();if(d.confirmReset&&!confirm('Reset the settings form to the default Zentora preview values?'))return;try{localStorage.removeItem(key);fill();message('Settings returned to the default preview values.');}catch(e){message('Unable to reset settings in this browser.');}});
+})();
+
+</script><script>
+
+// Payment register — browser-local demonstration only, not a live payment gateway.
+const paymentStoreKey='zentora_preview_payments_v7';
+let paymentRecords=[];
+try{paymentRecords=JSON.parse(localStorage.getItem(paymentStoreKey)||'[]');}catch(e){paymentRecords=[];}
+const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
+function savePaymentRecords(){
+ try{
+  localStorage.setItem(paymentStoreKey,JSON.stringify(paymentRecords));
+  renderPayments();
+  return true;
+ }catch(e){
+  alert('Payment records could not be saved in this browser. Check available device storage or browser permissions. Your latest change may not be retained.');
+  return false;
+ }
+}
+function renderPayments(){
+ const rows=document.getElementById('paymentRows');
+ if(!rows)return;
+ if(!paymentRecords.length){rows.innerHTML='<tr><td colspan="8" class="muted">No payment records yet. Add a record above.</td></tr>';}
+ else{rows.innerHTML=paymentRecords.map((p,i)=>{const cls=p.status==='Paid'?'paid':p.status==='Partially paid'?'partial':p.status==='Refunded'?'refund':'';return `<tr><td><strong>${escapeHtml(p.order)}</strong></td><td>${escapeHtml(p.quote||'—')}</td><td>${money(p.expected)}</td><td>${money(p.received)}</td><td>${escapeHtml(p.method)}</td><td>${escapeHtml(p.reference||'—')}</td><td>${escapeHtml(p.date||'—')}</td><td><span class="payment-status ${cls}">${escapeHtml(p.status)}</span><br><button class="action secondary" style="margin-top:5px;padding:5px 7px" type="button" data-payment-edit="${i}">Edit</button> <button class="action secondary" style="margin-top:5px;padding:5px 7px" type="button" data-payment-delete="${i}">Delete</button></td></tr>`;}).join('');}
+ const expected=paymentRecords.reduce((a,p)=>a+Number(p.expected||0),0);
+ const received=paymentRecords.reduce((a,p)=>a+(p.status==='Refunded'?0:Number(p.received||0)),0);
+ document.getElementById('payExpected').textContent=expected.toLocaleString('en-KE');
+ document.getElementById('payReceived').textContent=received.toLocaleString('en-KE');
+ document.getElementById('payOutstanding').textContent=Math.max(0,expected-received).toLocaleString('en-KE');
+ document.getElementById('payCount').textContent=paymentRecords.length;
+}
+document.getElementById('payDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('paymentRows').addEventListener('click',e=>{
+ const edit=e.target.closest('[data-payment-edit]');
+ const del=e.target.closest('[data-payment-delete]');
+ if(edit)editPayment(Number(edit.dataset.paymentEdit));
+ if(del)deletePayment(Number(del.dataset.paymentDelete));
+});
+document.getElementById('paymentForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const expected=Number(document.getElementById('payExpectedInput').value);
+ const received=Number(document.getElementById('payReceivedInput').value);
+ const status=document.getElementById('payStatus').value;
+ if(!Number.isFinite(expected)||!Number.isFinite(received)||expected<0||received<0){alert('Enter valid non-negative payment amounts.');return;}
+ if(received>expected && status!=='Refunded'){alert('Received amount cannot exceed the expected amount. Record any overpayment separately with a clear note.');return;}
+ if(status==='Paid' && received<expected){alert('To mark this as Paid, the received amount must equal the expected amount.');return;}
+ if(status==='Partially paid' && !(received>0 && received<expected)){alert('Partially paid requires an amount greater than zero and less than the expected amount.');return;}
+ if(status==='Awaiting payment' && received!==0){alert('For Awaiting payment, enter 0 as the amount received.');return;}
+ const p={order:document.getElementById('payOrder').value,quote:document.getElementById('payQuote').value.trim(),expected,received,method:document.getElementById('payMethod').value,reference:document.getElementById('payReference').value.trim(),date:document.getElementById('payDate').value,status,notes:document.getElementById('payNotes').value.trim()};
+ paymentRecords.push(p);savePaymentRecords();e.target.reset();document.getElementById('payDate').value=new Date().toISOString().slice(0,10);alert('Payment record saved in this browser preview. This does not verify or collect a payment.');
+});
+function editPayment(i){
+ const p=paymentRecords[i]; if(!p)return;
+ const next=prompt('Update payment status:\\n1 = Awaiting payment\\n2 = Partially paid\\n3 = Paid\\n4 = Refunded',String({'Awaiting payment':1,'Partially paid':2,'Paid':3,'Refunded':4}[p.status]||1));
+ const map={'1':'Awaiting payment','2':'Partially paid','3':'Paid','4':'Refunded'};
+ if(map[next]){
+  if(map[next]==='Paid'&&Number(p.received)<Number(p.expected)){alert('Cannot mark as Paid until the full expected amount is recorded and independently confirmed.');return;}
+  const previous=p.status;p.status=map[next];
+  if(!savePaymentRecords())p.status=previous;
+ }
+}
+function deletePayment(i){
+ if(!confirm('Delete this payment record from the preview?'))return;
+ const removed=paymentRecords.splice(i,1);
+ if(!savePaymentRecords())paymentRecords.splice(i,0,...removed);
+}
+document.getElementById('clearPayments').addEventListener('click',()=>{
+ if(!confirm('Clear all payment records stored in this browser preview?'))return;
+ const previous=paymentRecords;paymentRecords=[];
+ if(!savePaymentRecords())paymentRecords=previous;
+});
+renderPayments();
+
+
+// V13 Settings: local browser preferences only; not connected to a production account.
+</script>
+
+<script>
+// Work Management V8 — browser-local preview only.
+(function(){
+ const key='zentora_work_tasks_v8';
+ let tasks=[];
+ try{tasks=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(tasks))tasks=[];}catch(e){tasks=[];}
+ let filter='all';
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const today=()=>new Date().toISOString().slice(0,10);
+ $('taskDeadline').min=today();
+ function statusClass(s){return s==='Approved'?'approved':s==='Submitted for Review'?'review':s==='In Progress'?'progress':'';}
+ function isOverdue(t){return !!t.deadline&&t.deadline<today()&&t.status!=='Approved';}
+ function save(){localStorage.setItem(key,JSON.stringify(tasks));render();}
+ function render(){
+   const counts={all:tasks.length,assigned:0,progress:0,review:0,approved:0,overdue:0};
+   tasks.forEach(t=>{if(t.status==='Assigned')counts.assigned++;if(t.status==='In Progress')counts.progress++;if(t.status==='Submitted for Review')counts.review++;if(t.status==='Approved')counts.approved++;if(isOverdue(t))counts.overdue++;});
+   $('taskTotal').textContent=counts.all;$('taskAssigned').textContent=counts.assigned;$('taskProgress').textContent=counts.progress;$('taskReview').textContent=counts.review;$('taskApproved').textContent=counts.approved;$('taskOverdue').textContent=counts.overdue;
+   const titles={all:'All work tasks',assigned:'Assigned tasks',progress:'Tasks in progress',review:'Tasks awaiting review',approved:'Approved tasks',overdue:'Overdue tasks'};
+   $('taskListTitle').textContent=titles[filter]||titles.all;
+   const shown=tasks.filter(t=>filter==='all'||(filter==='overdue'?isOverdue(t):filter==='assigned'?t.status==='Assigned':filter==='progress'?t.status==='In Progress':filter==='review'?t.status==='Submitted for Review':filter==='approved'?t.status==='Approved':true));
+   $('taskFilterNote').textContent=shown.length+' task(s) shown. Changes are stored in this browser preview only.';
+   $('taskRows').innerHTML=shown.length?shown.map(t=>{
+     const overdue=isOverdue(t), cls=overdue?'overdue':statusClass(t.status);
+     const idx=tasks.findIndex(x=>x.id===t.id);
+     return `<tr><td><strong>${esc(t.title)}</strong><div class="muted" style="font-size:11px">${esc(t.instructions||'No extra instructions')}</div></td><td>${esc(t.order)}</td><td>${esc(t.role)}</td><td>${esc(t.deadline)}${overdue?'<br><span class="task-pill overdue">Overdue</span>':''}</td><td>${esc(t.priority)}</td><td><span class="task-pill ${cls}">${esc(t.status)}</span></td><td><div class="task-actions"><button class="action secondary" type="button" data-task-edit="${idx}">Update status</button><button class="action secondary" type="button" data-task-delete="${idx}">Delete</button></div></td></tr>`;
+   }).join(''):'<tr><td colspan="7" class="muted">No tasks in this view. Create a task above or choose Show all.</td></tr>';
+ }
+ $('taskForm').addEventListener('submit',e=>{
+   e.preventDefault();
+   const deadline=$('taskDeadline').value;
+   if(!deadline){alert('Please set a task deadline.');return;}
+   const task={id:'ZT-T-'+String(Date.now()).slice(-7),order:$('taskOrder').value,role:$('taskRole').value,title:$('taskTitle').value.trim(),deadline,priority:$('taskPriority').value,instructions:$('taskInstructions').value.trim(),status:'Assigned',created:new Date().toISOString()};
+   if(!task.order||!task.role||!task.title){alert('Complete all required fields.');return;}
+   tasks.unshift(task);save();e.target.reset();$('taskDeadline').min=today();filter='all';render();alert('Task created in this browser preview. No staff member has been notified.');
+ });
+ document.querySelectorAll('[data-task-filter]').forEach(btn=>btn.addEventListener('click',()=>{filter=btn.dataset.taskFilter;render();}));
+ $('showAllTasks').addEventListener('click',()=>{filter='all';render();});
+ $('taskRows').addEventListener('click',e=>{
+   const edit=e.target.closest('[data-task-edit]');
+   const del=e.target.closest('[data-task-delete]');
+   if(edit){
+     const t=tasks[Number(edit.dataset.taskEdit)];if(!t)return;
+     const options=['Assigned','In Progress','Submitted for Review','Changes Requested','Approved'];
+     const choice=prompt('Update task status:\\n1 = Assigned\\n2 = In Progress\\n3 = Submitted for Review\\n4 = Changes Requested\\n5 = Approved\\n\\nOnly the administrator should select Approved after quality review.',String(options.indexOf(t.status)+1));
+     if(choice===null)return;
+     const next=options[Number(choice)-1];
+     if(!next){alert('Enter a number from 1 to 5.');return;}
+     if(next==='Approved'&&!confirm('Confirm that you, as administrator, have reviewed and approved this work?'))return;
+     t.status=next;save();
+   }
+   if(del){const i=Number(del.dataset.taskDelete);if(confirm('Delete this task from the browser preview?')){tasks.splice(i,1);save();}}
+ });
+ render();
+})();
+
+// V13 Settings: local browser preferences only; not connected to a production account.
+</script>
+
+<script>
+
+// Staff & Roles V9 — local browser demonstration only.
+(function(){
+ const $ = id => document.getElementById(id);
+ const key = 'zentora_staff_v9';
+ let members = [];
+ let activeFilter = 'all';
+ try { members = JSON.parse(localStorage.getItem(key) || '[]'); if(!Array.isArray(members)) members=[]; } catch(e) { members=[]; }
+ const save = () => localStorage.setItem(key, JSON.stringify(members));
+ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function render(){
+   const shown = activeFilter === 'all' ? members : members.filter(m=>m.status===activeFilter);
+   $('staffTotal').textContent = members.length;
+   $('staffActive').textContent = members.filter(m=>m.status==='Active').length;
+   $('staffInactive').textContent = members.filter(m=>m.status==='Inactive').length;
+   $('staffRows').innerHTML = shown.length ? shown.map(m=>`<tr>
+    <td>${esc(m.name)}</td><td>${esc(m.email)}</td><td>${esc(m.role)}</td>
+    <td><span class="badge">${esc(m.status)}</span></td>
+    <td><button class="btn secondary staff-edit" data-id="${esc(m.id)}" type="button">Edit</button>
+    <button class="btn secondary staff-toggle" data-id="${esc(m.id)}" type="button">${m.status==='Active'?'Deactivate':'Activate'}</button>
+    <button class="btn danger staff-delete" data-id="${esc(m.id)}" type="button">Remove</button></td></tr>`).join('') : '<tr><td colspan="5">No team members in this view.</td></tr>';
+ }
+ function resetForm(){ $('staffForm').reset(); $('staffEditId').value=''; $('staffFormTitle').textContent='Add team member'; $('staffSaveBtn').textContent='Save team member'; $('staffCancelBtn').hidden=true; }
+ $('staffForm').addEventListener('submit', e=>{
+   e.preventDefault();
+   const id=$('staffEditId').value;
+   const record={id:id||('ZT-ST-'+Date.now()),name:$('staffName').value.trim(),email:$('staffEmail').value.trim(),role:$('staffRole').value,status:$('staffStatus').value};
+   if(!record.name || !record.email || !record.role) return;
+   if(id){ const i=members.findIndex(m=>m.id===id); if(i>=0) members[i]=record; }
+   else members.unshift(record);
+   save(); resetForm(); render();
+ });
+ $('staffCancelBtn').addEventListener('click',resetForm);
+ $('staffFilter').addEventListener('change',e=>{activeFilter=e.target.value;render();});
+ $('staffRows').addEventListener('click',e=>{
+   const b=e.target.closest('button[data-id]'); if(!b)return;
+   const m=members.find(x=>x.id===b.dataset.id); if(!m)return;
+   if(b.classList.contains('staff-edit')){
+     $('staffEditId').value=m.id; $('staffName').value=m.name; $('staffEmail').value=m.email; $('staffRole').value=m.role; $('staffStatus').value=m.status;
+     $('staffFormTitle').textContent='Edit team member'; $('staffSaveBtn').textContent='Save changes'; $('staffCancelBtn').hidden=false;
+     $('staffForm').scrollIntoView({behavior:'smooth',block:'start'});
+   } else if(b.classList.contains('staff-toggle')){
+     m.status=m.status==='Active'?'Inactive':'Active'; save(); render();
+   } else if(b.classList.contains('staff-delete')){
+     if(confirm('Remove '+m.name+' from this demonstration directory?')){members=members.filter(x=>x.id!==m.id);save();render();if($('staffEditId').value===m.id)resetForm();}
+   }
+ });
+ document.querySelectorAll('[data-staff-filter]').forEach(b=>b.addEventListener('click',()=>{$('staffFilter').value=b.dataset.staffFilter;activeFilter=b.dataset.staffFilter;render();}));
+ render();
+})();
+
+
+// V13 Settings: local browser preferences only; not connected to a production account.
+</script>
+<script>
+
+// Deliveries V10 — browser-local demonstration only.
+(function(){
+ const $=id=>document.getElementById(id), key='zentora_deliveries_v10';
+ let items=[]; let filter='all'; let query='';
+ try{items=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(items))items=[];}catch(e){items=[];}
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const save=()=>localStorage.setItem(key,JSON.stringify(items));
+ function render(){
+  $('deliveryTotal').textContent=items.length;
+  $('deliveryReady').textContent=items.filter(x=>x.status==='Ready to send').length;
+  $('deliverySent').textContent=items.filter(x=>x.status==='Sent').length;
+  $('deliveryConfirmed').textContent=items.filter(x=>x.status==='Confirmed').length;
+  const shown=items.filter(x=>(filter==='all'||x.status===filter)&&(!query||[x.order,x.customer,x.service].join(' ').toLowerCase().includes(query)));
+  $('deliveryRows').innerHTML=shown.length?shown.map(x=>`<tr><td>${esc(x.order)}</td><td>${esc(x.customer)}</td><td>${esc(x.service)}</td><td>${esc(x.method)}</td><td>${esc(x.date||'—')}</td><td><span class="badge">${esc(x.status)}</span></td><td><button class="btn secondary delivery-edit" data-id="${esc(x.id)}" type="button">Edit</button> <button class="btn secondary delivery-next" data-id="${esc(x.id)}" type="button">Update status</button> <button class="btn danger delivery-delete" data-id="${esc(x.id)}" type="button">Remove</button></td></tr>`).join(''):'<tr><td colspan="7">No matching delivery records.</td></tr>';
+ }
+ function reset(){ $('deliveryForm').reset();$('deliveryEditId').value='';$('deliveryFormTitle').textContent='Record a delivery';$('deliverySaveBtn').textContent='Save delivery record';$('deliveryCancelBtn').hidden=true; }
+ $('deliveryForm').addEventListener('submit',e=>{
+  e.preventDefault();const id=$('deliveryEditId').value;
+  const x={id:id||'ZT-DEL-'+Date.now(),order:$('deliveryOrder').value.trim(),customer:$('deliveryCustomer').value.trim(),service:$('deliveryService').value.trim(),method:$('deliveryMethod').value,status:$('deliveryStatus').value,date:$('deliveryDate').value,file:$('deliveryFile').value.trim(),notes:$('deliveryNotes').value.trim()};
+  if(!x.order||!x.customer||!x.service||!x.method)return;
+  if(id){const i=items.findIndex(y=>y.id===id);if(i>=0)items[i]=x;}else items.unshift(x);
+  save();reset();render();
+ });
+ $('deliveryCancelBtn').addEventListener('click',reset);
+ $('deliveryFilter').addEventListener('change',e=>{filter=e.target.value;render();});
+ $('deliverySearch').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render();});
+ $('deliveryRows').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-id]');if(!b)return;const x=items.find(y=>y.id===b.dataset.id);if(!x)return;
+  if(b.classList.contains('delivery-edit')){
+   $('deliveryEditId').value=x.id;$('deliveryOrder').value=x.order;$('deliveryCustomer').value=x.customer;$('deliveryService').value=x.service;$('deliveryMethod').value=x.method;$('deliveryStatus').value=x.status;$('deliveryDate').value=x.date;$('deliveryFile').value=x.file;$('deliveryNotes').value=x.notes;
+   $('deliveryFormTitle').textContent='Edit delivery record';$('deliverySaveBtn').textContent='Save changes';$('deliveryCancelBtn').hidden=false;$('deliveryForm').scrollIntoView({behavior:'smooth',block:'start'});
+  }else if(b.classList.contains('delivery-next')){
+   const opts=['Ready to send','Sent','Confirmed','Delivery issue'];const current=opts.indexOf(x.status);x.status=opts[(current+1)%opts.length];save();render();
+  }else if(b.classList.contains('delivery-delete')){
+   if(confirm('Remove this delivery record?')){items=items.filter(y=>y.id!==x.id);save();render();if($('deliveryEditId').value===x.id)reset();}
+  }
+ });
+ document.querySelectorAll('[data-delivery-filter]').forEach(b=>b.addEventListener('click',()=>{$('deliveryFilter').value=b.dataset.deliveryFilter;filter=b.dataset.deliveryFilter;render();}));
+ render();
+})();
+
+
+// V13 Settings: local browser preferences only; not connected to a production account.
+</script>
+
+<script>
+// V11 Services & Content — browser-local preview only.
+(function(){
+ const $=id=>document.getElementById(id);
+ const serviceKey='zentora_services_content_v11_services';
+ const contentKey='zentora_services_content_v11_content';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const read=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key)||'null');return Array.isArray(v)?v:fallback;}catch(e){return fallback;}};
+ let services=read(serviceKey,[
+  {id:'svc-1',name:'CV & Resume Preparation',category:'Document Services',description:'Professional CV and resume preparation tailored to a customer’s goals.',includes:'CV structure and formatting; clear presentation; final digital copy.',status:'Active',pricing:'Quotation-based'},
+  {id:'svc-2',name:'Typing & Document Formatting',category:'Document Services',description:'Neat typing, layout and formatting for documents and reports.',includes:'Typing; headings and spacing; page numbering; final document.',status:'Active',pricing:'Quotation-based'},
+  {id:'svc-3',name:'Presentation Design',category:'Design Services',description:'Clear, polished presentation slides for different communication needs.',includes:'Slide layout; visual consistency; content arrangement; final slide deck.',status:'Active',pricing:'Quotation-based'},
+  {id:'svc-4',name:'Digital Design',category:'Design Services',description:'Digital visual materials designed to communicate a message clearly.',includes:'Design brief review; visual concept; revisions as agreed; final files.',status:'Active',pricing:'Quotation-based'}
+ ]);
+ let content=read(contentKey,[]);
+ let serviceFilter='all', serviceQuery='';
+ function saveServices(){localStorage.setItem(serviceKey,JSON.stringify(services));}
+ function saveContent(){localStorage.setItem(contentKey,JSON.stringify(content));}
+ function resetService(){ $('scServiceForm').reset();$('scServiceId').value='';$('scServiceFormTitle').textContent='Add a service';$('scServiceSave').textContent='Save service';$('scServiceCancel').hidden=true;}
+ function resetContent(){ $('scContentForm').reset();$('scContentId').value='';$('scContentFormTitle').textContent='Create a website announcement';$('scContentSave').textContent='Save content';$('scContentCancel').hidden=true;}
+ function render(){
+  $('scServiceTotal').textContent=services.length;
+  $('scServiceActive').textContent=services.filter(x=>x.status==='Active').length;
+  $('scDraftTotal').textContent=content.filter(x=>x.status==='Draft').length;
+  $('scPublishedTotal').textContent=content.filter(x=>x.status==='Published preview').length;
+  const visible=services.filter(x=>(serviceFilter==='all'||x.status===serviceFilter)&&(!serviceQuery||[x.name,x.category,x.description].join(' ').toLowerCase().includes(serviceQuery)));
+  $('scServiceRows').innerHTML=visible.length?visible.map(x=>`<tr><td><strong>${esc(x.name)}</strong><br><span class="muted">${esc(x.description)}</span></td><td>${esc(x.category)}</td><td>${esc(x.pricing)}</td><td><span class="sc-pill ${x.status==='Active'?'':'inactive'}">${esc(x.status)}</span></td><td><div class="sc-actions"><button class="action secondary sc-service-edit" data-id="${esc(x.id)}">Edit</button><button class="action secondary sc-service-toggle" data-id="${esc(x.id)}">${x.status==='Active'?'Deactivate':'Activate'}</button><button class="action secondary sc-service-delete" data-id="${esc(x.id)}">Remove</button></div></td></tr>`).join(''):'<tr><td colspan="5">No matching services.</td></tr>';
+  const cf=$('scContentFilter').value;
+  const items=content.filter(x=>cf==='all'||x.status===cf);
+  $('scContentRows').innerHTML=items.length?items.slice().reverse().map(x=>`<tr><td><strong>${esc(x.title)}</strong><br><span class="muted">${esc(x.body)}</span></td><td>${esc(x.type)}</td><td><span class="sc-pill ${x.status==='Published preview'?'published':'draft'}">${esc(x.status)}</span></td><td>${esc(x.updated)}</td><td><div class="sc-actions"><button class="action secondary sc-content-edit" data-id="${esc(x.id)}">Edit</button><button class="action secondary sc-content-toggle" data-id="${esc(x.id)}">${x.status==='Draft'?'Mark preview published':'Return to draft'}</button><button class="action secondary sc-content-delete" data-id="${esc(x.id)}">Remove</button></div></td></tr>`).join(''):'<tr><td colspan="5">No content entries yet.</td></tr>';
+ }
+ $('scServiceForm').addEventListener('submit',e=>{
+  e.preventDefault();const id=$('scServiceId').value;
+  const item={id:id||'svc-'+Date.now(),name:$('scServiceName').value.trim(),category:$('scServiceCategory').value,description:$('scServiceDescription').value.trim(),includes:$('scServiceIncludes').value.trim(),status:$('scServiceStatus').value,pricing:$('scServicePricing').value};
+  if(id){const i=services.findIndex(x=>x.id===id);if(i>=0)services[i]=item;}else services.push(item);
+  saveServices();resetService();render();
+ });
+ $('scServiceCancel').addEventListener('click',resetService);
+ $('scServiceSearch').addEventListener('input',e=>{serviceQuery=e.target.value.trim().toLowerCase();render();});
+ $('scServiceFilter').addEventListener('change',e=>{serviceFilter=e.target.value;render();});
+ $('scServiceRows').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-id]');if(!b)return;const x=services.find(y=>y.id===b.dataset.id);if(!x)return;
+  if(b.classList.contains('sc-service-edit')){
+   $('scServiceId').value=x.id;$('scServiceName').value=x.name;$('scServiceCategory').value=x.category;$('scServiceDescription').value=x.description;$('scServiceIncludes').value=x.includes;$('scServiceStatus').value=x.status;$('scServicePricing').value=x.pricing;
+   $('scServiceFormTitle').textContent='Edit service';$('scServiceSave').textContent='Save changes';$('scServiceCancel').hidden=false;$('scServiceForm').scrollIntoView({behavior:'smooth',block:'start'});
+  }else if(b.classList.contains('sc-service-toggle')){x.status=x.status==='Active'?'Inactive':'Active';saveServices();render();}
+  else if(b.classList.contains('sc-service-delete')){if(confirm('Remove '+x.name+' from this local preview catalogue?')){services=services.filter(y=>y.id!==x.id);saveServices();render();}}
+ });
+ $('scContentForm').addEventListener('submit',e=>{
+  e.preventDefault();const id=$('scContentId').value;
+  const item={id:id||'cnt-'+Date.now(),title:$('scContentTitle').value.trim(),body:$('scContentBody').value.trim(),type:$('scContentType').value,status:$('scContentStatus').value,updated:new Date().toLocaleDateString()};
+  if(id){const i=content.findIndex(x=>x.id===id);if(i>=0)content[i]=item;}else content.push(item);
+  saveContent();resetContent();render();
+ });
+ $('scContentCancel').addEventListener('click',resetContent);
+ $('scContentFilter').addEventListener('change',render);
+ $('scContentRows').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-id]');if(!b)return;const x=content.find(y=>y.id===b.dataset.id);if(!x)return;
+  if(b.classList.contains('sc-content-edit')){
+   $('scContentId').value=x.id;$('scContentTitle').value=x.title;$('scContentBody').value=x.body;$('scContentType').value=x.type;$('scContentStatus').value=x.status;
+   $('scContentFormTitle').textContent='Edit website content';$('scContentSave').textContent='Save changes';$('scContentCancel').hidden=false;$('scContentForm').scrollIntoView({behavior:'smooth',block:'start'});
+  }else if(b.classList.contains('sc-content-toggle')){x.status=x.status==='Draft'?'Published preview':'Draft';x.updated=new Date().toLocaleDateString();saveContent();render();}
+  else if(b.classList.contains('sc-content-delete')){if(confirm('Remove this content entry from the local preview?')){content=content.filter(y=>y.id!==x.id);saveContent();render();}}
+ });
+ render();
+})();
+
+// V13 Settings: local browser preferences only; not connected to a production account.
+</script>
+
+
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const demo=[
+  {id:'ZT-DEMO-001',service:'CV & Resume Preparation',status:'New request',payment:'Not yet requested',amount:0,date:'2026-11-25'},
+  {id:'ZT-DEMO-002',service:'Presentation Design',status:'In progress',payment:'Paid',amount:1500,date:'2026-11-26'},
+  {id:'ZT-DEMO-003',service:'Typing & Document Formatting',status:'Delivered',payment:'Paid',amount:800,date:'2026-11-27'},
+  {id:'ZT-DEMO-004',service:'Digital Design',status:'Awaiting payment',payment:'Awaiting payment',amount:1200,date:'2026-11-27'},
+  {id:'ZT-DEMO-005',service:'CV & Resume Preparation',status:'Delivered',payment:'Paid',amount:1000,date:'2026-11-28'},
+  {id:'ZT-DEMO-006',service:'Presentation Design',status:'Quality check',payment:'Paid',amount:1200,date:'2026-11-28'},
+  {id:'ZT-DEMO-007',service:'Typing & Document Formatting',status:'Awaiting payment',payment:'Awaiting payment',amount:0,date:'2026-11-29'},
+  {id:'ZT-DEMO-008',service:'Digital Design',status:'In progress',payment:'Paid',amount:0,date:'2026-11-29'},
+  {id:'ZT-DEMO-009',service:'CV & Resume Preparation',status:'Delivered',payment:'Paid',amount:1000,date:'2026-11-30'},
+  {id:'ZT-DEMO-010',service:'Presentation Design',status:'New request',payment:'Not yet requested',amount:0,date:'2026-11-30'},
+  {id:'ZT-DEMO-011',service:'Digital Design',status:'Awaiting payment',payment:'Awaiting payment',amount:0,date:'2026-12-01'},
+  {id:'ZT-DEMO-012',service:'CV & Resume Preparation',status:'Delivered',payment:'Paid',amount:1000,date:'2026-12-01'}
+ ];
+ let filtered=demo.slice();
+ let activeView='all';
+ const money=n=>'KSh '+Number(n).toLocaleString('en-KE');
+ function drawBars(target,counts){
+  const entries=Object.entries(counts),max=Math.max(1,...entries.map(x=>x[1]));
+  $(target).innerHTML=entries.length?entries.map(([label,val])=>`<div class="rp-row"><span>${label}</span><div class="rp-track"><div class="rp-fill" style="width:${val/max*100}%"></div></div><strong>${val}</strong></div>`).join(''):'<div class="rp-empty">No records match these filters.</div>';
+ }
+ function render(){
+  const completed=filtered.filter(x=>x.status==='Delivered').length;
+  const revenue=filtered.filter(x=>x.payment==='Paid').reduce((s,x)=>s+x.amount,0);
+  const pending=filtered.filter(x=>x.payment==='Awaiting payment').length;
+  $('rpOrders').textContent=filtered.length;$('rpCompleted').textContent=completed;
+  $('rpRevenue').textContent=money(revenue);$('rpPending').textContent=pending;
+  const statuses={};filtered.forEach(x=>statuses[x.status]=(statuses[x.status]||0)+1);
+  const services={};filtered.forEach(x=>services[x.service]=(services[x.service]||0)+1);
+  drawBars('rpStatusBreakdown',statuses);drawBars('rpServiceBreakdown',services);
+  const views={all:filtered,completed:filtered.filter(x=>x.status==='Delivered'),revenue:filtered.filter(x=>x.payment==='Paid'),pending:filtered.filter(x=>x.payment==='Awaiting payment')};
+  const labels={all:'All orders in report',completed:'Completed orders',revenue:'Orders contributing to confirmed revenue',pending:'Orders awaiting payment'};
+  const shown=views[activeView]||filtered;
+  $('rpDetailHeading').textContent=labels[activeView]||labels.all;
+  $('rpDetailHint').textContent=`${shown.length} matching illustrative record${shown.length===1?'':'s'} shown. Tap a summary card to change this view.`;
+  $('rpShowAll').hidden=activeView==='all';
+  document.querySelectorAll('.rp-stat-link').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rpView===activeView)));
+  $('rpRows').innerHTML=shown.length?shown.map(x=>`<tr><td><strong>${x.id}</strong></td><td>${x.service}</td><td>${x.status}</td><td>${x.payment}</td><td>${money(x.amount)}</td><td>${x.date}</td></tr>`).join(''):'<tr><td colspan="6">No records match this summary after the selected filters.</td></tr>';
+ }
+ function apply(){
+  const from=$('rpFrom').value,to=$('rpTo').value,service=$('rpService').value;
+  filtered=demo.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to)&&(service==='all'||x.service===service));render();
+ }
+ $('rpApply').addEventListener('click',()=>{activeView='all';apply();});
+ document.querySelectorAll('.rp-stat-link').forEach(b=>{const activate=()=>{activeView=b.dataset.rpView;render();$('rpDetailsPanel').scrollIntoView({behavior:'smooth',block:'start'});};b.addEventListener('click',activate);});
+ $('rpShowAll').addEventListener('click',()=>{activeView='all';render();});
+ $('rpReset').addEventListener('click',()=>{$('rpFrom').value='';$('rpTo').value='';$('rpService').value='all';filtered=demo.slice();activeView='all';render();});
+ $('rpExport').addEventListener('click',()=>{
+  const rows=[['Order ID','Service','Status','Payment','Amount KSh','Date'],...filtered.map(x=>[x.id,x.service,x.status,x.payment,x.amount,x.date])];
+  const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='zentora_demo_report.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ });
+ render();
+})();
+
+// V13 Settings: local browser preferences only; not connected to a production account.
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// V16: Supabase browser authentication. The publishable key is designed for client-side use; RLS remains mandatory.
+(() => {
+ const SUPABASE_URL = 'https://pcjpknzkwtjyrckkmnra.supabase.co';
+ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SEfH2RuJdogDxZjUumWWxQ_2NJP--dv';
+ const gate=document.getElementById('authGate'), form=document.getElementById('authForm');
+ const msg=document.getElementById('authMessage'), submit=document.getElementById('authSubmit');
+ const shell=document.querySelector('.shell');
+ let client=null, checking=false;
+ function showGate(message=''){gate.hidden=false;shell.style.visibility='hidden';msg.textContent=message;}
+ function showDashboard(profile){
+  gate.hidden=true;shell.style.visibility='visible';
+  const name=(profile.full_name||profile.email||'Administrator').trim();
+  document.querySelectorAll('.profile strong').forEach(x=>x.textContent=name);
+  const avatar=document.querySelector('.profile .avatar');if(avatar)avatar.textContent=name.charAt(0).toUpperCase()||'A';
+  const role=document.querySelector('.profile .role');if(role)role.textContent='Authenticated administrator';
+  const heading=document.getElementById('welcomeGreeting');if(heading){const h=new Date().getHours(),g=h>=5&&h<12?'Good morning':h>=12&&h<17?'Good afternoon':'Good evening';heading.textContent=`${g}, ${name} 👋`;}
+  const side=document.querySelector('.side-bottom');if(side)side.innerHTML='Authenticated administrator access<br>Developed by BonVic Tech';
+  const adminName=document.getElementById('setAdminName');if(adminName)adminName.value=name;
+  const adminEmail=document.getElementById('setAdminEmail');if(adminEmail)adminEmail.value=profile.email||'';
+ }
+ async function validateSession(session){
+  if(!session?.user){showGate();return;}
+  if(checking)return;checking=true;
+  try{
+   const {data,error}=await client.from('profiles').select('full_name,email,role,is_active').eq('id',session.user.id).maybeSingle();
+   if(error)throw error;
+   if(!data||data.role!=='administrator'||data.is_active!==true){await client.auth.signOut();showGate('This account is not an active Zentora administrator.');return;}
+   showDashboard(data);
+  }catch(e){await client.auth.signOut();showGate('Could not verify administrator access. Check your internet connection and Supabase profiles table permissions, then try again.');console.error('Zentora profile verification:',e);}
+  finally{checking=false;}
+ }
+ try{
+  if(!window.supabase?.createClient)throw new Error('Supabase library did not load.');
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  showGate();
+  client.auth.getSession().then(({data,error})=>{if(error)throw error;return validateSession(data.session);}).catch(e=>{showGate('Unable to check your sign-in session. Please reload and try again.');console.error(e);});
+  client.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(()=>validateSession(session),0);else showGate();});
+ }catch(e){showGate('Supabase could not start. Check your connection and reload.');console.error(e);}
+ form.addEventListener('submit',async e=>{e.preventDefault();if(!client){msg.textContent='Supabase is not ready. Reload the page.';return;}submit.disabled=true;submit.textContent='Signing in…';msg.textContent='';
+  try{const {data,error}=await client.auth.signInWithPassword({email:document.getElementById('authEmail').value.trim(),password:document.getElementById('authPassword').value});if(error)throw error;await validateSession(data.session);}
+  catch(e){msg.textContent=e.message||'Sign in failed. Check your email and password.';}
+  finally{submit.disabled=false;submit.textContent='Sign in securely';}
+ });
+ document.getElementById('authReset').addEventListener('click',async()=>{const email=document.getElementById('authEmail').value.trim();if(!email){msg.textContent='Enter your administrator email address first.';return;}msg.textContent='Sending reset email…';const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.href});msg.textContent=error?error.message:'If the account exists, a password reset email has been sent.';});
+ document.getElementById('signOutBtn').addEventListener('click',async()=>{if(client)await client.auth.signOut();showGate('You have signed out.');});
+})();
+</script>
+
+</body></html>
