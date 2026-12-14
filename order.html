@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Submit a service request to Zentora."><title>Place an Order | Zentora</title>
+<style>
+:root{--navy:#101d3a;--navy2:#1b315d;--gold:#e7b84b;--ink:#172033;--muted:#667085;--line:#e7eaf0}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);line-height:1.6}a{text-decoration:none;color:inherit}.wrap{width:min(920px,92%);margin:auto}header{background:var(--navy);color:#fff;box-shadow:0 4px 18px #07132c25}.nav{min-height:72px;display:flex;align-items:center;justify-content:space-between}.logo{font-size:1.55rem;font-weight:850;letter-spacing:.5px}.logo span{color:var(--gold)}nav{display:flex;gap:20px;font-size:.9rem;color:#e9edf7}nav a:hover{color:var(--gold)}.hero{background:linear-gradient(125deg,var(--navy),var(--navy2));color:white;padding:48px 0}.eyebrow{color:var(--gold);font-size:.77rem;font-weight:850;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.12;margin:8px 0}.hero p{color:#d8dfed;max-width:670px;margin:0}.main{padding:38px 0 65px}.form-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:clamp(20px,4vw,34px);box-shadow:0 12px 35px #101d3a0b}.intro{margin:0 0 24px;color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field{display:flex;flex-direction:column;gap:6px}.full{grid-column:1/-1}label{font-weight:750;color:var(--navy);font-size:.92rem}input,select,textarea{width:100%;border:1px solid #d7dce5;border-radius:9px;padding:12px 13px;font:inherit;color:var(--ink);background:#fff}input:focus,select:focus,textarea:focus{outline:2px solid #e7b84b80;border-color:#bd8d24}textarea{min-height:135px;resize:vertical}.hint{font-size:.81rem;color:var(--muted)}.check{display:flex;align-items:flex-start;gap:10px;color:var(--muted);font-size:.88rem}.check input{width:auto;margin-top:5px}.btn{border:0;border-radius:9px;padding:13px 20px;background:var(--gold);color:var(--navy);font-weight:850;font-size:.95rem;cursor:pointer}.btn:hover{filter:brightness(.96)}.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:22px}.back{color:#8b650f;font-weight:750}.note{margin-top:22px;background:#f7f8fb;border:1px solid var(--line);padding:16px;border-radius:11px;color:var(--muted);font-size:.88rem}.note strong{color:var(--navy)}.notice{display:none;margin-top:18px;padding:14px;border-radius:10px;background:#fff5dc;color:#674b0b}.notice.show{display:block}footer{background:#0b152b;color:#d6dceb;padding:25px 0;font-size:.85rem}footer .foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}footer p{margin:4px 0;color:#aeb9ce}@media(max-width:620px){.nav{min-height:64px}nav{gap:12px;font-size:.8rem}.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+.menu{display:none;background:none;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:8px 11px;font-size:1.1rem}@media(max-width:850px){.menu{display:block}nav{display:none;position:absolute;top:72px;left:0;right:0;background:var(--navy);padding:18px 4%;flex-direction:column;align-items:flex-start}nav.open{display:flex}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head><body>
+<header><div class="wrap nav"><a class="logo" href="index.html">ZENT<span>O</span>RA</a><button class="menu" aria-label="Open navigation" onclick="document.querySelector(\'nav\').classList.toggle(\'open\')">☰</button><nav><a href="index.html">Home</a><a href="services.html">Services</a><a href="learning.html">Learning Hub</a><a href="agriculture.html">Agriculture</a><a href="digital-products.html">Digital Products</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="order.html">Place an Order</a></nav></div></header>
+<section class="hero"><div class="wrap"><div class="eyebrow">Zentora · Service request</div><h1>Tell us what you need.</h1><p>Share a few details about your request. We will review it and confirm the scope, quotation and estimated delivery time before you make payment.</p></div></section>
+<main class="main"><div class="wrap"><div class="form-card"><p class="intro">Fields marked * are required. Please provide accurate contact details so we can get back to you.</p>
+<form id="orderForm" action="https://formsubmit.co/zentorahub.official@gmail.com" method="POST" enctype="multipart/form-data">
+<input type="hidden" name="_subject" value="New Zentora service request">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_captcha" value="true"><input type="hidden" id="savedOrderNumber" name="Zentora order number" value=""><div class="grid">
+<div class="field"><label for="name">Full name *</label><input id="name" name="name" autocomplete="name" required placeholder="Your full name"></div>
+<div class="field"><label for="email">Email address *</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+<div class="field"><label for="phone">Phone / WhatsApp number *</label><input id="phone" name="phone" type="tel" autocomplete="tel" required placeholder="e.g. 07XX XXX XXX"><span class="hint">Include country code if outside Kenya.</span></div>
+<div class="field"><label for="service">Service required *</label><select id="service" name="service" required><option value="">Select a service</option><option>CV & Resume Preparation</option><option>Typing & Document Formatting</option><option>Presentation Design</option><option>Simple Digital Design</option><option>Other enquiry</option></select></div>
+<div class="field full"><label for="details">Describe what you need *</label><textarea id="details" name="details" required placeholder="Tell us about the work, instructions, quantity or length, and any important details."></textarea></div>
+<div class="field"><label for="deadline">Preferred completion date</label><input id="deadline" name="deadline" type="date"><span class="hint">This is a requested date, not a confirmed deadline.</span></div>
+<div class="field"><label for="delivery">Preferred delivery method *</label><select id="delivery" name="delivery" required><option value="Email (recommended)">Email (recommended)</option><option value="WhatsApp">WhatsApp</option><option value="Both email and WhatsApp">Both email and WhatsApp</option></select></div>
+<div class="field full"><label for="files">Attach relevant files (optional)</label><input id="files" name="attachment" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"><span class="hint">Email submission supports attachments up to 10 MB total. For WhatsApp submission, attach your selected files manually in the chat after it opens.</span></div>
+<div class="field full"><label class="check"><input type="checkbox" name="consent" value="Agreed" required><span>I confirm that the details provided are accurate and agree that Zentora may contact me about this request.</span></label></div>
+</div><div class="actions"><button class="btn" type="submit">Submit by Email</button><button class="btn" type="button" id="whatsappSubmit" style="background:#1f9d55;color:#fff">Submit via WhatsApp</button><a class="back" href="services.html">Back to services</a></div><div id="notice" class="notice" role="status"></div><p class="hint" style="margin-top:12px">Email submissions are processed by FormSubmit. On your first email submission, Zentora must confirm the activation email sent to its inbox before future requests can be delivered. WhatsApp opens a prepared message; you must press Send, and add attachments manually.</p></form>
+<div class="note"><strong>What happens next?</strong><br>Zentora reviews your request, contacts you to clarify details if needed, and sends a quotation with an estimated completion time. Work begins only after you approve the quotation and payment is confirmed. Email is the primary delivery channel; WhatsApp can be used for updates or delivery if requested.</div>
+</div></div></main>
+<footer><div class="wrap foot"><div><a class="logo" href="index.html">ZENT<span>O</span>RA</a><p>Your Skills. Your Opportunities. Your Growth.</p></div><div>© 2026 Zentora · Developed by BonVic Tech</div></div><p style="text-align:center;font-size:.82rem;margin:10px 0 0"><a href="staff-login.html" style="color:inherit">Staff Sign In</a></p></footer>
+<script>
+
+const params = new URLSearchParams(location.search);
+const requested = params.get('service');
+if (requested) {
+  const select = document.getElementById('service');
+  for (const option of select.options) {
+    if (option.text.toLowerCase() === requested.toLowerCase()) {
+      select.value = option.value;
+      break;
+    }
+  }
+}
+
+const form = document.getElementById('orderForm');
+const notice = document.getElementById('notice');
+const emailButton = form.querySelector('button[type="submit"]');
+const whatsappButton = document.getElementById('whatsappSubmit');
+const orderNumberField = document.getElementById('savedOrderNumber');
+let orderSubmissionInProgress = false;
+
+const ZENTORA_SUPABASE_URL = 'https://pcjpknzkwtjyrckkmnra.supabase.co';
+const ZENTORA_SUPABASE_ANON_KEY = 'sb_publishable_SEfH2RuJdogDxZjUumWWxQ_2NJP--dv';
+
+let zentoraDb = null;
+try {
+  if (window.supabase && typeof window.supabase.createClient === 'function') {
+    zentoraDb = window.supabase.createClient(
+      ZENTORA_SUPABASE_URL,
+      ZENTORA_SUPABASE_ANON_KEY
+    );
+  }
+} catch (error) {
+  console.error('Zentora database client could not start:', error);
+}
+
+function showNotice(message, isError = false) {
+  notice.textContent = message;
+  notice.classList.add('show');
+  notice.style.background = isError ? '#fdecec' : '#eaf7ef';
+  notice.style.color = isError ? '#9b2929' : '#17633d';
+  notice.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function getOrderPayload() {
+  const data = new FormData(form);
+  return {
+    p_customer_name: String(data.get('name') || '').trim(),
+    p_customer_email: String(data.get('email') || '').trim(),
+    p_customer_phone: String(data.get('phone') || '').trim(),
+    p_service_name: String(data.get('service') || '').trim(),
+    p_instructions: String(data.get('details') || '').trim(),
+    p_preferred_deadline: String(data.get('deadline') || '') || null,
+    p_delivery_method: String(data.get('delivery') || 'Email (recommended)')
+  };
+}
+
+async function saveOrderToSupabase() {
+  if (!zentoraDb) {
+    throw new Error('The secure order connection could not load. Please refresh the page and try again.');
+  }
+  const payload = getOrderPayload();
+  const { data, error } = await zentoraDb.rpc('submit_website_order', payload);
+  if (error) {
+    console.error('Zentora order submission failed:', error);
+    throw new Error(error.message || 'The order could not be saved. Please try again.');
+  }
+  if (!data || typeof data !== 'string') {
+    throw new Error('The database did not return an order reference. Please contact Zentora before resubmitting.');
+  }
+  orderNumberField.value = data;
+  return data;
+}
+
+function setBusy(busy, activeButton, busyText) {
+  emailButton.disabled = busy;
+  whatsappButton.disabled = busy;
+  if (busy) {
+    activeButton.dataset.originalText = activeButton.textContent;
+    activeButton.textContent = busyText;
+  } else {
+    emailButton.textContent = 'Submit by Email';
+    whatsappButton.textContent = 'Submit via WhatsApp';
+  }
+  emailButton.style.opacity = busy ? '.65' : '1';
+  whatsappButton.style.opacity = busy ? '.65' : '1';
+}
+
+form.addEventListener('submit', async function(event) {
+  event.preventDefault();
+  if (orderSubmissionInProgress) return;
+  if (!form.reportValidity()) return;
+  orderSubmissionInProgress = true;
+  setBusy(true, emailButton, 'Saving your order…');
+  try {
+    const orderNumber = await saveOrderToSupabase();
+    showNotice('Your request has been saved successfully. Zentora order reference: ' + orderNumber + '. We are opening the email submission step now.');
+    // Preserve the existing FormSubmit email notification and attachment workflow.
+    // The order is first safely recorded in Supabase; the order number is included in the email.
+    HTMLFormElement.prototype.submit.call(form);
+  } catch (error) {
+    orderSubmissionInProgress = false;
+    showNotice(error.message, true);
+    setBusy(false, emailButton);
+  }
+});
+
+whatsappButton.addEventListener('click', async function() {
+  if (orderSubmissionInProgress) return;
+  if (!form.reportValidity()) return;
+  orderSubmissionInProgress = true;
+  setBusy(true, whatsappButton, 'Saving your order…');
+  try {
+    const orderNumber = await saveOrderToSupabase();
+    const data = new FormData(form);
+    const message = [
+      'Hello Zentora, I have submitted a service request.',
+      'Zentora order reference: ' + orderNumber,
+      'Full name: ' + data.get('name'),
+      'Email: ' + data.get('email'),
+      'Phone/WhatsApp: ' + data.get('phone'),
+      'Service: ' + data.get('service'),
+      'Description: ' + data.get('details'),
+      'Preferred completion date: ' + (data.get('deadline') || 'Not specified'),
+      'Preferred delivery: ' + data.get('delivery'),
+      'I will attach any relevant files in this WhatsApp chat.'
+    ].join('\n');
+    const link = 'https://wa.me/254183882252?text=' + encodeURIComponent(message);
+    showNotice('Your request has been saved. Order reference: ' + orderNumber + '. WhatsApp is opening; please press Send there.');
+    window.location.href = link;
+  } catch (error) {
+    orderSubmissionInProgress = false;
+    showNotice(error.message, true);
+    setBusy(false, whatsappButton);
+  }
+});
+
+</script></body></html>
