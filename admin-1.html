@@ -228,7 +228,7 @@
   </article>
 </div>
 <div class="section" id="staff">
-  <div class="welcome"><div><h1>Staff &amp; Roles</h1><p>Manage approved team access through Zentora's secure backend.</p></div><span class="badge">Secure staff workspace · V21</span></div>
+  <div class="welcome"><div><h1>Staff &amp; Roles</h1><p>Manage approved team access through Zentora's secure backend.</p></div><span class="badge">Secure staff workspace · V22</span></div>
   <div class="notice"><strong>Backend-connected directory:</strong> This page retrieves active staff accounts through the administrator-only <code>admin_list_active_staff</code> function. It does not create browser-only staff records or pretend that local changes alter account permissions.</div>
   <div class="stats-grid" id="staffStats">
     <article class="stat-card"><span>Active approved staff</span><strong id="staffActive">—</strong><small>Retrieved from Supabase</small></article>
@@ -244,6 +244,10 @@
           <option value="">Select role</option>
           <option value="order_manager">Order Manager</option>
           <option value="service_specialist">Service Specialist</option>
+          <option value="cv_specialist">CV Specialist</option>
+          <option value="graphic_designer">Graphic Designer</option>
+          <option value="presentation_designer">Presentation Designer</option>
+          <option value="document_formatter">Document Formatter</option>
           <option value="content_editor">Content Editor</option>
           <option value="finance_officer">Finance Officer</option>
         </select></label>
@@ -256,6 +260,10 @@
       <div class="table-wrap"><table><thead><tr><th>Role</th><th>Responsibility</th></tr></thead><tbody>
         <tr><td>Order Manager</td><td>Coordinate incoming orders and progress.</td></tr>
         <tr><td>Service Specialist</td><td>Complete assigned service work.</td></tr>
+        <tr><td>CV Specialist</td><td>Prepare CVs and resumes.</td></tr>
+        <tr><td>Graphic Designer</td><td>Create assigned graphic designs.</td></tr>
+        <tr><td>Presentation Designer</td><td>Prepare assigned presentations.</td></tr>
+        <tr><td>Document Formatter</td><td>Format and prepare assigned documents.</td></tr>
         <tr><td>Content Editor</td><td>Prepare approved content updates.</td></tr>
         <tr><td>Finance Officer</td><td>Assist with authorised finance tasks.</td></tr>
       </tbody></table></div>
@@ -997,15 +1005,15 @@ renderPayments();
   const select=$('assignedStaff'),hint=$('staffAvailability'),assign=$('assignOrderTask');if(!db||!select)return;
   select.innerHTML='<option value="">Loading approved staff…</option>';assign.disabled=true;hint.textContent='Checking active approved staff accounts…';
   try{const {data,error}=await db.rpc('admin_list_active_staff');if(error)throw error;const staff=Array.isArray(data)?data:[];
-   const roleNames={order_manager:'Order Manager',service_specialist:'Service Specialist',content_editor:'Content Editor',finance_officer:'Finance Officer'};
+   const roleNames={order_manager:'Order Manager',service_specialist:'Service Specialist',cv_specialist:'CV Specialist',graphic_designer:'Graphic Designer',presentation_designer:'Presentation Designer',document_formatter:'Document Formatter',content_editor:'Content Editor',finance_officer:'Finance Officer'};
    const staffRows=$('staffRows');
    if(staffRows)staffRows.innerHTML=staff.length?staff.map(p=>`<tr><td><strong>${esc(p.full_name||'Staff member')}</strong></td><td>${esc(roleNames[p.role]||p.role||'—')}</td><td><span class="badge">Active · approved</span></td></tr>`).join(''):'<tr><td colspan="3">No active approved staff accounts found.</td></tr>';
    if($('staffActive'))$('staffActive').textContent=String(staff.length);
    if($('staffDirectoryStatus'))$('staffDirectoryStatus').textContent='Connected';
    if($('staffDirectoryHint'))$('staffDirectoryHint').textContent='Secure Supabase lookup succeeded';
    if($('staffDirectoryCount'))$('staffDirectoryCount').textContent=staff.length+' active account'+(staff.length===1?'':'s');
-   if(!staff.length){select.innerHTML='<option value="">No active staff accounts available</option>';hint.textContent='No active accounts currently have one of the four approved staff roles. Create staff accounts before assigning tasks.';return;}
-   select.innerHTML='<option value="">Select a staff member</option>'+staff.map(p=>`<option value="${esc(p.staff_id)}">${esc(p.full_name)} — ${esc(({order_manager:'Order Manager',service_specialist:'Service Specialist',content_editor:'Content Editor',finance_officer:'Finance Officer'})[p.role]||p.role)}</option>`).join('');
+   if(!staff.length){select.innerHTML='<option value="">No active staff accounts available</option>';hint.textContent='No active accounts currently have one of the eight approved staff roles. Create staff accounts before assigning tasks.';return;}
+   select.innerHTML='<option value="">Select a staff member</option>'+staff.map(p=>`<option value="${esc(p.staff_id)}">${esc(p.full_name)} — ${esc(({order_manager:'Order Manager',service_specialist:'Service Specialist',cv_specialist:'CV Specialist',graphic_designer:'Graphic Designer',presentation_designer:'Presentation Designer',document_formatter:'Document Formatter',content_editor:'Content Editor',finance_officer:'Finance Officer'})[p.role]||p.role)}</option>`).join('');
    hint.textContent=`${staff.length} active approved staff account${staff.length===1?'':'s'} available.`;assign.disabled=false;
   }catch(e){select.innerHTML='<option value="">Staff list unavailable</option>';hint.textContent='Could not load staff: '+(e.message||'check permissions');if($('staffRows'))$('staffRows').innerHTML='<tr><td colspan="3">Staff directory unavailable. Check administrator access and backend permissions.</td></tr>';if($('staffDirectoryStatus'))$('staffDirectoryStatus').textContent='Unavailable';if($('staffDirectoryHint'))$('staffDirectoryHint').textContent='Secure lookup failed';if($('staffDirectoryCount'))$('staffDirectoryCount').textContent='Unavailable';actionMessage('Staff list could not be loaded. '+(e.message||''),true);}
  };
@@ -1017,10 +1025,10 @@ renderPayments();
   const email=$('staffInviteEmail')?.value.trim().toLowerCase()||'';
   const role=$('staffInviteRole')?.value||'';
   const button=$('staffInviteSubmit'),message=$('staffInviteMessage');
-  const roleNames={order_manager:'Order Manager',service_specialist:'Service Specialist',content_editor:'Content Editor',finance_officer:'Finance Officer'};
+  const roleNames={order_manager:'Order Manager',service_specialist:'Service Specialist',cv_specialist:'CV Specialist',graphic_designer:'Graphic Designer',presentation_designer:'Presentation Designer',document_formatter:'Document Formatter',content_editor:'Content Editor',finance_officer:'Finance Officer'};
   if(!name||name.length<2||name.length>100){if(message)message.textContent='Enter a staff name between 2 and 100 characters.';return;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254){if(message)message.textContent='Enter a valid staff email address.';return;}
-  if(!Object.prototype.hasOwnProperty.call(roleNames,role)){if(message)message.textContent='Select one of the four approved staff roles.';return;}
+  if(!Object.prototype.hasOwnProperty.call(roleNames,role)){if(message)message.textContent='Select one of the eight approved staff roles.';return;}
   if(!db){if(message)message.textContent='The secure Supabase connection is not ready. Sign in again and retry.';return;}
   if(button){button.disabled=true;button.textContent='Sending invitation…';}
   if(message){message.style.color='';message.textContent='Contacting the secure invitation service…';}
