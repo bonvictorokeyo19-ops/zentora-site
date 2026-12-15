@@ -943,7 +943,7 @@ renderPayments();
   const orderSelect=$('taskOrder'),staffSelect=$('taskStaff'),rows=$('taskRows');if(!db||!orderSelect||!staffSelect||!rows)return;
   orderSelect.innerHTML='<option value="">Select a live order</option>'+(liveOrders||[]).map(o=>`<option value="${esc(o.id)}">${esc(o.order_number||o.id)} · ${esc(o.customer_name||'Customer')} · ${esc((o.service_name)||'Order')}</option>`).join('');
   if(!liveOrders?.length)orderSelect.innerHTML='<option value="">No live orders available</option>';
-  staffSelect.innerHTML='<option value="">Loading approved staff…</option>'+(approvedStaff||[]).map(p=>`<option value="${esc(p.staff_id)}">${esc(p.full_name||'Staff member')} — ${esc(({order_manager:'Order Manager',service_specialist:'Service Specialist',content_editor:'Content Editor',finance_officer:'Finance Officer'})[p.role]||p.role)}</option>`).join('');
+  staffSelect.innerHTML='<option value="">Select an approved staff member</option>'+(approvedStaff||[]).map(p=>`<option value="${esc(p.staff_id)}">${esc(p.full_name||'Staff member')} — ${esc(({order_manager:'Order Manager',service_specialist:'Service Specialist',content_editor:'Content Editor',finance_officer:'Finance Officer'})[p.role]||p.role)}</option>`).join('');
   try{
    const {data,error}=await db.from('work_tasks').select('id,order_id,title,instructions,assigned_to,assigned_role,priority,due_date,status,created_at').order('created_at',{ascending:false}).limit(500);
    if(error)throw error;liveTaskRows=Array.isArray(data)?data:[];renderLiveTasks();
