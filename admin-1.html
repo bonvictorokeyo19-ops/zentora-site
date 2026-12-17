@@ -156,8 +156,8 @@
 </div>
 
 <div class="section" id="work">
-  <div class="welcome"><div><h1>Work Management</h1><p>Create tasks, assign responsibility and monitor work before administrator approval.</p></div><span class="badge">Task workspace · Preview</span></div>
-  <div class="notice"><strong>Preview limitation:</strong> Tasks are saved only in this browser on this device. There are no real staff accounts or shared database yet. The administrator must independently review and approve work before delivery to a customer.</div>
+  <div class="welcome"><div><h1>Work Management</h1><p>Create tasks, assign responsibility and monitor work before administrator approval.</p></div><span class="badge">Secure task workspace · Supabase</span></div>
+  <div class="notice"><strong>Live workspace:</strong> Tasks are loaded from Supabase. Assign work from a live customer order using <em>View details</em>. Staff submissions must be independently reviewed here before customer delivery. No browser-only sample tasks are displayed.</div>
   <div class="stats work-stats">
     <article class="stat"><button class="stat-link" data-task-filter="all"><div class="stat-top">Total tasks</div><div class="stat-value" id="taskTotal">0</div><div class="stat-foot">All recorded tasks</div></button></article>
     <article class="stat"><button class="stat-link" data-task-filter="assigned"><div class="stat-top">Assigned</div><div class="stat-value" id="taskAssigned">0</div><div class="stat-foot">Waiting to begin</div></button></article>
@@ -167,20 +167,18 @@
     <article class="stat"><button class="stat-link" data-task-filter="overdue"><div class="stat-top">Overdue</div><div class="stat-value" id="taskOverdue">0</div><div class="stat-foot">Past deadline and not approved</div></button></article>
   </div>
   <div class="panel" style="margin-top:18px">
-    <div class="panel-head"><div><h2>Create a work task</h2><p class="muted">Link the task to an order and assign the appropriate staff role.</p></div></div>
-    <form id="taskForm" class="form-grid">
-      <label>Customer order<select id="taskOrder" required><option value="">Select an order</option><option>ZT-1001 · Jane Wanjiku · CV & Resume Preparation</option><option>ZT-1002 · Brian Otieno · Presentation Design</option><option>ZT-1003 · Mary Achieng · Typing & Document Formatting</option><option>ZT-1004 · Peter Kamau · Digital Design</option></select></label>
-      <label>Assigned staff role<select id="taskRole" required><option value="">Select role</option><option>CV Specialist</option><option>Graphic Designer</option><option>Presentation Designer</option><option>Document Formatter</option><option>Order Manager</option></select></label>
-      <label>Task title<input id="taskTitle" required maxlength="90" placeholder="e.g. Prepare first CV draft"></label>
-      <label>Deadline<input id="taskDeadline" type="date" required></label>
-      <label>Priority<select id="taskPriority"><option>Normal</option><option>High</option><option>Urgent</option><option>Low</option></select></label>
-      <label>Work instructions<textarea id="taskInstructions" rows="3" maxlength="600" placeholder="Describe the work required, files to use and important customer instructions."></textarea></label>
-      <div class="form-actions"><button class="action" type="submit">＋ Create task</button></div>
-    </form>
+    <div class="panel-head"><div><h2 id="taskListTitle">All work tasks</h2><p class="muted" id="taskFilterNote">Live task records from Supabase.</p></div><div class="form-actions"><button class="action secondary" id="refreshWorkTasks" type="button">Refresh tasks</button><button class="action secondary" id="showAllTasks" type="button">Show all</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Task</th><th>Order / Customer</th><th>Assigned role</th><th>Deadline</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead><tbody id="taskRows"><tr><td colspan="7" class="muted">Sign in as an administrator to load live tasks.</td></tr></tbody></table></div>
   </div>
-  <div class="panel" style="margin-top:18px">
-    <div class="panel-head"><div><h2 id="taskListTitle">All work tasks</h2><p class="muted" id="taskFilterNote">Tasks recorded in this browser preview.</p></div><button class="action secondary" id="showAllTasks" type="button">Show all</button></div>
-    <div class="table-wrap"><table><thead><tr><th>Task</th><th>Order / Customer</th><th>Assigned role</th><th>Deadline</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead><tbody id="taskRows"><tr><td colspan="7" class="muted">No tasks created yet.</td></tr></tbody></table></div>
+  <div id="taskReviewModal" hidden style="position:fixed;inset:0;background:#101d3abf;z-index:1200;padding:18px;overflow:auto">
+    <div class="panel" style="max-width:720px;margin:5vh auto;padding:22px">
+      <div class="panel-head"><div><h2 id="taskReviewTitle">Task details</h2><p class="muted" id="taskReviewMeta"></p></div><button class="action secondary" id="closeTaskReview" type="button">Close</button></div>
+      <div id="taskReviewInstructions" class="notice" style="margin:12px 0"></div>
+      <h3>Staff-submitted files</h3><div id="taskReviewFiles" class="muted">Loading registered files…</div>
+      <label for="taskReviewNotes" style="display:block;margin-top:16px">Administrator review notes</label><textarea id="taskReviewNotes" rows="4" maxlength="2000" style="width:100%" placeholder="Record quality feedback. Required when requesting changes."></textarea>
+      <p class="muted" id="taskReviewMessage" role="status" aria-live="polite"></p>
+      <div class="form-actions" id="taskReviewActions"><button class="action" id="approveWorkTask" type="button">Approve work</button><button class="action secondary" id="requestTaskChanges" type="button">Request changes</button></div>
+    </div>
   </div>
   <div class="notice" style="margin-top:16px"><strong>Approval rule:</strong> Staff may submit completed work for review. Only the administrator should mark a task as Approved after checking quality. Customer delivery happens after that approval.</div>
 </div>
@@ -480,6 +478,7 @@ function renderPage(id,filter='all'){
   document.querySelectorAll('.nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===currentPage));
   document.getElementById('crumb').textContent=labels[currentPage];
   document.getElementById('sidebar').classList.remove('open');
+  if(currentPage==='work' && window.zentoraAdminLoadWorkTasks){window.zentoraAdminLoadWorkTasks();}
   if(currentPage==='orders'){
     document.getElementById('orderFilterLabel').textContent=filterNames[filter];
     document.getElementById('orderListTitle').textContent=filterNames[filter];
@@ -717,60 +716,7 @@ renderPayments();
 </script>
 
 <script>
-// Work Management V8 — browser-local preview only.
-(function(){
- const key='zentora_work_tasks_v8';
- let tasks=[];
- try{tasks=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(tasks))tasks=[];}catch(e){tasks=[];}
- let filter='all';
- const $=id=>document.getElementById(id);
- const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const today=()=>new Date().toISOString().slice(0,10);
- $('taskDeadline').min=today();
- function statusClass(s){return s==='Approved'?'approved':s==='Submitted for Review'?'review':s==='In Progress'?'progress':'';}
- function isOverdue(t){return !!t.deadline&&t.deadline<today()&&t.status!=='Approved';}
- function save(){localStorage.setItem(key,JSON.stringify(tasks));render();}
- function render(){
-   const counts={all:tasks.length,assigned:0,progress:0,review:0,approved:0,overdue:0};
-   tasks.forEach(t=>{if(t.status==='Assigned')counts.assigned++;if(t.status==='In Progress')counts.progress++;if(t.status==='Submitted for Review')counts.review++;if(t.status==='Approved')counts.approved++;if(isOverdue(t))counts.overdue++;});
-   $('taskTotal').textContent=counts.all;$('taskAssigned').textContent=counts.assigned;$('taskProgress').textContent=counts.progress;$('taskReview').textContent=counts.review;$('taskApproved').textContent=counts.approved;$('taskOverdue').textContent=counts.overdue;
-   const titles={all:'All work tasks',assigned:'Assigned tasks',progress:'Tasks in progress',review:'Tasks awaiting review',approved:'Approved tasks',overdue:'Overdue tasks'};
-   $('taskListTitle').textContent=titles[filter]||titles.all;
-   const shown=tasks.filter(t=>filter==='all'||(filter==='overdue'?isOverdue(t):filter==='assigned'?t.status==='Assigned':filter==='progress'?t.status==='In Progress':filter==='review'?t.status==='Submitted for Review':filter==='approved'?t.status==='Approved':true));
-   $('taskFilterNote').textContent=shown.length+' task(s) shown. Changes are stored in this browser preview only.';
-   $('taskRows').innerHTML=shown.length?shown.map(t=>{
-     const overdue=isOverdue(t), cls=overdue?'overdue':statusClass(t.status);
-     const idx=tasks.findIndex(x=>x.id===t.id);
-     return `<tr><td><strong>${esc(t.title)}</strong><div class="muted" style="font-size:11px">${esc(t.instructions||'No extra instructions')}</div></td><td>${esc(t.order)}</td><td>${esc(t.role)}</td><td>${esc(t.deadline)}${overdue?'<br><span class="task-pill overdue">Overdue</span>':''}</td><td>${esc(t.priority)}</td><td><span class="task-pill ${cls}">${esc(t.status)}</span></td><td><div class="task-actions"><button class="action secondary" type="button" data-task-edit="${idx}">Update status</button><button class="action secondary" type="button" data-task-delete="${idx}">Delete</button></div></td></tr>`;
-   }).join(''):'<tr><td colspan="7" class="muted">No tasks in this view. Create a task above or choose Show all.</td></tr>';
- }
- $('taskForm').addEventListener('submit',e=>{
-   e.preventDefault();
-   const deadline=$('taskDeadline').value;
-   if(!deadline){alert('Please set a task deadline.');return;}
-   const task={id:'ZT-T-'+String(Date.now()).slice(-7),order:$('taskOrder').value,role:$('taskRole').value,title:$('taskTitle').value.trim(),deadline,priority:$('taskPriority').value,instructions:$('taskInstructions').value.trim(),status:'Assigned',created:new Date().toISOString()};
-   if(!task.order||!task.role||!task.title){alert('Complete all required fields.');return;}
-   tasks.unshift(task);save();e.target.reset();$('taskDeadline').min=today();filter='all';render();alert('Task created in this browser preview. No staff member has been notified.');
- });
- document.querySelectorAll('[data-task-filter]').forEach(btn=>btn.addEventListener('click',()=>{filter=btn.dataset.taskFilter;render();}));
- $('showAllTasks').addEventListener('click',()=>{filter='all';render();});
- $('taskRows').addEventListener('click',e=>{
-   const edit=e.target.closest('[data-task-edit]');
-   const del=e.target.closest('[data-task-delete]');
-   if(edit){
-     const t=tasks[Number(edit.dataset.taskEdit)];if(!t)return;
-     const options=['Assigned','In Progress','Submitted for Review','Changes Requested','Approved'];
-     const choice=prompt('Update task status:\\n1 = Assigned\\n2 = In Progress\\n3 = Submitted for Review\\n4 = Changes Requested\\n5 = Approved\\n\\nOnly the administrator should select Approved after quality review.',String(options.indexOf(t.status)+1));
-     if(choice===null)return;
-     const next=options[Number(choice)-1];
-     if(!next){alert('Enter a number from 1 to 5.');return;}
-     if(next==='Approved'&&!confirm('Confirm that you, as administrator, have reviewed and approved this work?'))return;
-     t.status=next;save();
-   }
-   if(del){const i=Number(del.dataset.taskDelete);if(confirm('Delete this task from the browser preview?')){tasks.splice(i,1);save();}}
- });
- render();
-})();
+// Work Management V8 browser-local preview removed. Live task management is connected below inside the authenticated administrator session.
 
 // V13 Settings: local browser preferences only; not connected to a production account.
 </script>
@@ -998,9 +944,9 @@ renderPayments();
   setConnection(`Supabase connected · ${total} live order record${total===1?'':'s'} loaded.`,true);
  }catch(e){console.error('Zentora live data load:',e);setConnection(`Could not load live orders: ${e.message||'check database permissions and RLS'}`);$('orderRows').innerHTML='<tr><td colspan="6" class="muted">Live records could not be loaded. Check Supabase table permissions and Row Level Security. No sample records are shown.</td></tr>';$('recentOrderRows').innerHTML='<tr><td colspan="4" class="muted">Live data unavailable. No sample records are shown.</td></tr>';}
  finally{loading=false;}}
- async function verifySession(session){if(!session?.user){gateOn();return;}try{const fields='full_name,email,role,is_active';let result=await db.from('profiles').select(fields).eq('id',session.user.id).maybeSingle();if(result.error)throw result.error;let profile=result.data;if(!profile){result=await db.from('profiles').select(fields).eq('email',session.user.email).maybeSingle();if(result.error)throw result.error;profile=result.data;}if(!profile||profile.role!=='administrator'||profile.is_active!==true){await db.auth.signOut();gateOn('Your account signed in, but no active administrator profile matching this account was found. Check the profiles table and its SELECT policy.');return;}gateOff(profile);await loadLiveData();if(window.zentoraAdminLoadStaff)await window.zentoraAdminLoadStaff();}catch(e){console.error('Administrator verification:',e);await db.auth.signOut();gateOn('Sign-in succeeded, but administrator verification failed: '+(e.message||'check the profiles table and its SELECT policy'));}}
+ async function verifySession(session){if(!session?.user){gateOn();return;}try{const fields='full_name,email,role,is_active';let result=await db.from('profiles').select(fields).eq('id',session.user.id).maybeSingle();if(result.error)throw result.error;let profile=result.data;if(!profile){result=await db.from('profiles').select(fields).eq('email',session.user.email).maybeSingle();if(result.error)throw result.error;profile=result.data;}if(!profile||profile.role!=='administrator'||profile.is_active!==true){await db.auth.signOut();gateOn('Your account signed in, but no active administrator profile matching this account was found. Check the profiles table and its SELECT policy.');return;}gateOff(profile);await loadLiveData();if(window.zentoraAdminLoadStaff)await window.zentoraAdminLoadStaff();if(window.zentoraAdminLoadWorkTasks)await window.zentoraAdminLoadWorkTasks();}catch(e){console.error('Administrator verification:',e);await db.auth.signOut();gateOn('Sign-in succeeded, but administrator verification failed: '+(e.message||'check the profiles table and its SELECT policy'));}}
  function actionMessage(message,isError=false){const el=$('orderActionMessage');if(el){el.textContent=message;el.style.color=isError?'#b42318':'';}}
- async function refreshAfterOrderAction(orderId){await loadLiveData();const fresh=document.querySelector(`#orderRows tr[data-id="${CSS.escape(orderId)}"]`);if(fresh){const previous=activeOrderRow;activeOrderRow=fresh;const d=fresh.dataset;$('orderStatus').value=d.statusraw||'new_request';$('detailOrderId').textContent=d.order||d.id;}}
+ async function refreshAfterOrderAction(orderId){await loadLiveData();if(window.zentoraAdminLoadWorkTasks)await window.zentoraAdminLoadWorkTasks();const fresh=document.querySelector(`#orderRows tr[data-id="${CSS.escape(orderId)}"]`);if(fresh){const previous=activeOrderRow;activeOrderRow=fresh;const d=fresh.dataset;$('orderStatus').value=d.statusraw||'new_request';$('detailOrderId').textContent=d.order||d.id;}}
  window.zentoraAdminLoadStaff=async function(){
   const select=$('assignedStaff'),hint=$('staffAvailability'),assign=$('assignOrderTask');if(!db||!select)return;
   select.innerHTML='<option value="">Loading approved staff…</option>';assign.disabled=true;hint.textContent='Checking active approved staff accounts…';
@@ -1065,6 +1011,90 @@ renderPayments();
   }catch(e){actionMessage('Task assignment failed: '+(e.message||'Please try again.'),true);}
   finally{button.disabled=false;button.textContent='Assign task';}
  };
+ // Live Work Management: administrator-only RPCs; no localStorage task records.
+ let workTasksCache=[];
+ let selectedReviewTask=null;
+ const workToday=()=>new Date().toISOString().slice(0,10);
+ const workStatusLabel=s=>({assigned:'Assigned',in_progress:'In progress',submitted_for_review:'Submitted for review',changes_requested:'Changes requested',approved:'Approved'}[String(s||'')]||String(s||'Unknown').replaceAll('_',' '));
+ const workStatusClass=s=>({assigned:'',in_progress:'progress',submitted_for_review:'review',changes_requested:'overdue',approved:'approved'}[String(s||'')]||'');
+ function workFilterMatch(t,filter){
+  if(filter==='all')return true;
+  if(filter==='assigned')return t.status==='assigned';
+  if(filter==='progress')return t.status==='in_progress';
+  if(filter==='review')return t.status==='submitted_for_review';
+  if(filter==='approved')return t.status==='approved';
+  if(filter==='overdue')return !!t.due_date&&t.due_date<workToday()&&t.status!=='approved';
+  return true;
+ }
+ function renderLiveWorkTasks(){
+  const tasks=workTasksCache;
+  const counts={all:tasks.length,assigned:0,progress:0,review:0,approved:0,overdue:0};
+  tasks.forEach(t=>{if(t.status==='assigned')counts.assigned++;if(t.status==='in_progress')counts.progress++;if(t.status==='submitted_for_review')counts.review++;if(t.status==='approved')counts.approved++;if(t.due_date&&t.due_date<workToday()&&t.status!=='approved')counts.overdue++;});
+  [['taskTotal','all'],['taskAssigned','assigned'],['taskProgress','progress'],['taskReview','review'],['taskApproved','approved'],['taskOverdue','overdue']].forEach(([id,key])=>{const el=$(id);if(el)el.textContent=counts[key];});
+  const activeFilter=window.zentoraWorkTaskFilter||'all';
+  const titles={all:'All work tasks',assigned:'Assigned tasks',progress:'Tasks in progress',review:'Tasks awaiting review',approved:'Approved tasks',overdue:'Overdue tasks'};
+  if($('taskListTitle'))$('taskListTitle').textContent=titles[activeFilter]||titles.all;
+  const shown=tasks.filter(t=>workFilterMatch(t,activeFilter));
+  if($('taskFilterNote'))$('taskFilterNote').textContent=`${shown.length} live task(s) shown. Records are loaded from Supabase.`;
+  const orderMap=new Map((liveOrders||[]).map(o=>[o.id,o]));
+  $('taskRows').innerHTML=shown.length?shown.map(t=>{
+   const order=orderMap.get(t.order_id);const overdue=!!t.due_date&&t.due_date<workToday()&&t.status!=='approved';
+   const orderLabel=order?(order.order_number||order.id)+' · '+(order.customer_name||'Customer'): (t.order_id||'No linked order');
+   const due=t.due_date?dateText(t.due_date):'Not set';
+   return `<tr><td><strong>${esc(t.title)}</strong><div class="muted" style="font-size:11px">${esc(t.instructions||'No extra instructions')}</div></td><td>${esc(orderLabel)}</td><td>${esc(t.assigned_role||'—')}</td><td>${esc(due)}${overdue?'<br><span class="task-pill overdue">Overdue</span>':''}</td><td>${esc(t.priority||'—')}</td><td><span class="task-pill ${overdue?'overdue':workStatusClass(t.status)}">${esc(workStatusLabel(t.status))}</span></td><td><button class="action secondary" type="button" data-open-live-task="${esc(t.task_id)}">View / review</button></td></tr>`;
+  }).join(''):'<tr><td colspan="7" class="muted">No live tasks in this view. Tasks assigned through a live customer order will appear here. No sample records are displayed.</td></tr>';
+ }
+ window.zentoraAdminLoadWorkTasks=async function(){
+  if(!db||!$('taskRows'))return;
+  $('taskRows').innerHTML='<tr><td colspan="7" class="muted">Loading live tasks from Supabase…</td></tr>';
+  try{const {data,error}=await db.rpc('admin_list_work_tasks');if(error)throw error;workTasksCache=Array.isArray(data)?data.map(t=>({...t,task_id:t.task_id||t.id})):[];renderLiveWorkTasks();}
+  catch(e){console.error('Live work task load:',e);workTasksCache=[];$('taskRows').innerHTML=`<tr><td colspan="7" class="muted">Live tasks could not be loaded: ${esc(e.message||'Check administrator permissions and the RPC function.')}. No sample records are shown.</td></tr>`;}
+ };
+ async function openLiveTask(taskId){
+  const task=workTasksCache.find(t=>t.task_id===taskId);if(!task)return;
+  selectedReviewTask=task;
+  $('taskReviewTitle').textContent=task.title||'Task details';
+  $('taskReviewMeta').textContent=`${workStatusLabel(task.status)} · ${task.priority||'—'} priority · Due ${task.due_date?dateText(task.due_date):'not set'}`;
+  $('taskReviewInstructions').textContent=task.instructions||'No additional instructions.';
+  $('taskReviewNotes').value=task.review_notes||'';
+  $('taskReviewMessage').textContent='';
+  const canReview=task.status==='submitted_for_review';
+  $('taskReviewActions').hidden=!canReview;
+  $('taskReviewFiles').textContent='Loading registered files…';
+  $('taskReviewModal').hidden=false;
+  try{
+   const {data,error}=await db.rpc('admin_list_task_files',{p_task_id:task.task_id});if(error)throw error;
+   if(!Array.isArray(data)||!data.length){$('taskReviewFiles').innerHTML='<p class="muted">No registered submission files for this task.</p>';return;}
+   const items=[];
+   for(const file of data){
+    const {data:urlData,error:urlError}=await db.storage.from('zentora-task-submissions').createSignedUrl(file.storage_path,120);
+    const size=Math.max(1,Math.ceil(Number(file.size_bytes||0)/1024));
+    items.push(`<li>${esc(file.original_filename)} <span class="muted">(${size} KB)</span> ${!urlError&&urlData?.signedUrl?`<a href="${esc(urlData.signedUrl)}" target="_blank" rel="noopener">Open securely</a>`:'<span class="muted">(temporary link unavailable)</span>'}</li>`);
+   }
+   $('taskReviewFiles').innerHTML='<ul style="padding-left:20px;line-height:1.9">'+items.join('')+'</ul>';
+  }catch(e){$('taskReviewFiles').textContent='Registered files could not be loaded: '+(e.message||'Please retry.');}
+ }
+ $('taskRows')?.addEventListener('click',e=>{const b=e.target.closest('[data-open-live-task]');if(b)openLiveTask(b.dataset.openLiveTask);});
+ $('closeTaskReview')?.addEventListener('click',()=>{$('taskReviewModal').hidden=true;selectedReviewTask=null;});
+ $('taskReviewModal')?.addEventListener('click',e=>{if(e.target===$('taskReviewModal')){$('taskReviewModal').hidden=true;selectedReviewTask=null;}});
+ $('refreshWorkTasks')?.addEventListener('click',()=>window.zentoraAdminLoadWorkTasks?.());
+ $('showAllTasks')?.addEventListener('click',()=>{window.zentoraWorkTaskFilter='all';renderLiveWorkTasks();});
+ document.querySelectorAll('[data-task-filter]').forEach(b=>b.addEventListener('click',()=>{window.zentoraWorkTaskFilter=b.dataset.taskFilter;renderLiveWorkTasks();}));
+ async function submitTaskReview(decision){
+  if(!selectedReviewTask)return;
+  const notes=$('taskReviewNotes').value.trim();
+  if(decision==='changes_requested'&&!notes){$('taskReviewMessage').textContent='Please enter feedback before requesting changes.';return;}
+  const buttons=[$('approveWorkTask'),$('requestTaskChanges')];buttons.forEach(b=>b.disabled=true);$('taskReviewMessage').textContent='Saving administrator review…';
+  try{const {error}=await db.rpc('admin_review_work_task',{p_task_id:selectedReviewTask.task_id,p_decision:decision,p_review_notes:notes||null});if(error)throw error;
+   $('taskReviewMessage').textContent=decision==='approved'?'Work approved successfully.':'Changes requested successfully.';
+   await window.zentoraAdminLoadWorkTasks();
+   const fresh=workTasksCache.find(t=>t.task_id===selectedReviewTask.task_id);if(fresh){selectedReviewTask=fresh;$('taskReviewMeta').textContent=workStatusLabel(fresh.status)+' · '+(fresh.priority||'—')+' priority';$('taskReviewActions').hidden=true;}
+  }catch(e){$('taskReviewMessage').textContent='Review was not saved: '+(e.message||'Please try again.');}
+  finally{buttons.forEach(b=>b.disabled=false);}
+ }
+ $('approveWorkTask')?.addEventListener('click',()=>submitTaskReview('approved'));
+ $('requestTaskChanges')?.addEventListener('click',()=>submitTaskReview('changes_requested'));
+
  try{if(!window.supabase?.createClient)throw new Error('Supabase client library did not load.');db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});gateOn();db.auth.getSession().then(({data,error})=>{if(error)throw error;return verifySession(data.session);}).catch(e=>gateOn('Unable to check sign-in session. '+(e.message||'')));db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>verifySession(session),0);});}catch(e){gateOn('Supabase could not start. Check your internet connection and reload.');console.error(e);}
  form.addEventListener('submit',async e=>{e.preventDefault();if(!db)return;submit.disabled=true;submit.textContent='Signing in…';msg.textContent='';try{const {data,error}=await db.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});if(error)throw error;await verifySession(data.session);}catch(e){msg.textContent=e.message||'Sign in failed.';}finally{submit.disabled=false;submit.textContent='Sign in securely';}});
  $('authReset').addEventListener('click',async()=>{const email=$('authEmail').value.trim();if(!email){msg.textContent='Enter your administrator email first.';return;}msg.textContent='Sending password reset email…';const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.href});msg.textContent=error?error.message:'If the account exists, a reset email has been sent.';});
