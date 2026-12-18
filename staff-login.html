@@ -1,5 +1,282 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Staff Sign In | Zentora</title><style>:root{--navy:#101d3a;--gold:#e7b84b}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172033;font:16px/1.55 system-ui,Arial,sans-serif}.top{background:var(--navy);color:white;padding:18px 5%}.top a{color:white;text-decoration:none;font-weight:800;font-size:1.3rem}.top span{color:var(--gold)}main{width:min(460px,92%);margin:8vh auto;background:white;padding:28px;border-radius:16px;box-shadow:0 10px 35px #101d3a12}h1{color:var(--navy);margin:0 0 6px}p{color:#667085}label{display:block;font-weight:700;margin:17px 0 6px}input{width:100%;padding:13px;border:1px solid #ccd2dc;border-radius:8px;font:inherit}button{width:100%;padding:13px;margin-top:16px;border:0;border-radius:8px;background:var(--gold);color:var(--navy);font-weight:800;font-size:1rem}button.secondary{background:#edf0f5;margin-top:10px}#msg{padding:10px;border-radius:8px;background:#f4f6fa;white-space:pre-wrap;font-size:.9rem}a{color:#805b0c}</style></head><body><header class="top"><a href="index.html">ZENT<span>O</span>RA</a></header><main><h1>Staff Sign In</h1><p>Sign in using the email address invited by a Zentora administrator.</p><form id="login"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" id="signin">Sign in securely</button></form><button class="secondary" id="reset" type="button">Set or reset my password</button><p id="msg" role="status">Your staff account is authenticated here. Role-based workspace access is configured separately.</p><p><a href="index.html">Return to Zentora</a></p></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const db=supabase.createClient('https://pcjpknzkwtjyrckkmnra.supabase.co','sb_publishable_SEfH2RuJdogDxZjUumWWxQ_2NJP--dv');const msg=document.getElementById('msg');
-document.getElementById('login').addEventListener('submit',async e=>{e.preventDefault();const b=document.getElementById('signin');b.disabled=true;msg.textContent='Signing in…';const {data,error}=await db.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});b.disabled=false;if(error){msg.textContent=error.message;return;}msg.textContent='Signed in as '+data.user.email+'. Authentication succeeded. Staff workspace permissions are a separate setup step.';});
-document.getElementById('reset').addEventListener('click',async()=>{const email=document.getElementById('email').value.trim();if(!email){msg.textContent='Enter your invited email address first.';return;}msg.textContent='Requesting password setup email…';const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/accept-invite.html'});msg.textContent=error?error.message:'If this account is registered, a password setup email has been sent.';});
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff Workspace | Zentora</title>
+<style>
+:root{--navy:#101d3a;--gold:#e7b84b;--ink:#172033;--muted:#667085;--line:#e3e7ef;--bg:#f4f6fa;--green:#147a45;--red:#a32626}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,Arial,sans-serif}
+.top{background:var(--navy);color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top a{color:white;text-decoration:none;font-weight:800;font-size:1.25rem}
+.top span{color:var(--gold)}
+main{width:min(760px,94%);margin:28px auto 50px}
+.panel,.task{background:white;padding:22px;border-radius:14px;box-shadow:0 8px 28px #101d3a0d;margin-bottom:16px}
+h1,h2,h3{color:var(--navy);line-height:1.25}
+h1{margin:0 0 6px;font-size:1.55rem}h2{font-size:1.2rem;margin:0 0 12px}h3{font-size:1.05rem;margin:0 0 8px}
+p{color:var(--muted);margin:7px 0}
+label{display:block;font-weight:700;margin:13px 0 6px}
+input{width:100%;padding:12px;border:1px solid #ccd2dc;border-radius:8px;font:inherit;background:white}
+button{padding:12px 15px;border:0;border-radius:8px;background:var(--gold);color:var(--navy);font-weight:800;font-size:.96rem;cursor:pointer}
+button.secondary{background:#edf0f5;color:var(--navy)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.actions button{width:auto;margin:0}
+#msg{padding:11px 13px;border-radius:8px;background:#f1f3f7;white-space:pre-wrap;font-size:.92rem;color:var(--ink)}
+#msg.error{background:#fff0f0;color:var(--red)}
+#msg.success{background:#edf8f1;color:var(--green)}
+.hidden{display:none!important}
+.meta{font-size:.9rem;color:var(--muted)}
+.status{display:inline-block;padding:4px 9px;border-radius:999px;background:#edf0f5;font-size:.82rem;font-weight:700;color:var(--navy)}
+.task{border:1px solid var(--line);box-shadow:none}
+.task p{overflow-wrap:anywhere}
+.file-list{margin:8px 0 0;padding-left:20px}
+.file-list li{margin:6px 0;overflow-wrap:anywhere}
+.file-list a{color:#805b0c;font-weight:700}
+.empty{padding:18px;border:1px dashed #cbd2df;border-radius:10px;color:var(--muted);text-align:center}
+small{color:var(--muted)}
+@media(max-width:520px){.panel,.task{padding:17px}.top{padding:14px 4%}main{margin-top:18px}.actions button{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">ZENT<span>O</span>RA</a><span id="headerState">Staff access</span></header>
+<main>
+<section class="panel" id="loginPanel">
+<h1>Staff Sign In</h1>
+<p>Sign in using the email address invited by a Zentora administrator.</p>
+<form id="login">
+<label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<div class="actions"><button type="submit" id="signin">Sign in securely</button><button class="secondary" id="reset" type="button">Set or reset my password</button></div>
+</form>
+</section>
+
+<section class="panel hidden" id="workspacePanel">
+<div class="actions" style="justify-content:space-between;align-items:center;margin-top:0">
+<div><h1>My Work Tasks</h1><p id="signedInAs" class="meta"></p></div>
+<button class="secondary" id="signout" type="button">Sign out</button>
+</div>
+<p>Only tasks assigned to your staff account are shown here. Submit completed work for administrator review.</p>
+<div class="actions"><button class="secondary" id="refresh" type="button">Refresh tasks</button></div>
+<div id="tasks" style="margin-top:16px"><div class="empty">Loading your assigned tasks…</div></div>
+</section>
+
+<section class="panel">
+<h2>Account message</h2>
+<p id="msg" role="status" aria-live="polite">Sign in with your approved Zentora staff account.</p>
+<p><a href="index.html">Return to Zentora</a></p>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const SUPABASE_URL='https://pcjpknzkwtjyrckkmnra.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_SEfH2RuJdogDxZjUumWWxQ_2NJP--dv';
+const BUCKET='zentora-task-submissions';
+const MAX_FILE_SIZE=10*1024*1024;
+const ALLOWED_MIME=[
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'image/jpeg',
+  'image/png'
+];
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const msg=$('msg');
+let currentUser=null;
+let busy=false;
+
+function showMessage(text,type=''){
+  msg.textContent=text;
+  msg.className=type;
+}
+function setBusy(value){
+  busy=value;
+  document.querySelectorAll('button').forEach(button=>{
+    button.disabled=value;
+  });
+}
+function escapeHtml(value){
+  return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function readableError(error){
+  return error?.message||'The request could not be completed. Please try again.';
+}
+function fileSafeName(name){
+  const cleaned=String(name||'file').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'_').replace(/^\.+|^_+|_+$/g,'');
+  return (cleaned||'submission').slice(-100);
+}
+function taskActions(task){
+  const status=task.status;
+  let html='';
+  if(status==='assigned'||status==='changes_requested'){
+    html+='<button type="button" data-action="start" data-task="'+escapeHtml(task.task_id)+'">Start task</button>';
+  }else if(status==='in_progress'){
+    html+='<button type="button" data-action="submit" data-task="'+escapeHtml(task.task_id)+'">Submit for review</button>';
+  }
+  if(status==='assigned'||status==='in_progress'||status==='changes_requested'){
+    html+='<button type="button" class="secondary" data-action="upload" data-task="'+escapeHtml(task.task_id)+'">Upload work file</button>';
+  }
+  return html;
+}
+function renderTask(task){
+  const due=task.due_date?new Date(task.due_date+'T00:00:00').toLocaleDateString(): 'Not set';
+  return `<article class="task" data-task-card="${escapeHtml(task.task_id)}">
+    <div class="actions" style="justify-content:space-between;align-items:center;margin-top:0">
+      <h3>${escapeHtml(task.title)}</h3><span class="status">${escapeHtml(String(task.status||'').replaceAll('_',' '))}</span>
+    </div>
+    <p>${escapeHtml(task.instructions||'No additional instructions.')}</p>
+    ${task.review_notes ? `<div class="panel" style="margin:12px 0;padding:12px;border:1px solid var(--gold);box-shadow:none"><strong>Administrator feedback</strong><p>${escapeHtml(task.review_notes)}</p></div>` : ''}
+    <p class="meta">Priority: ${escapeHtml(task.priority||'Not set')} · Due: ${escapeHtml(due)}</p>
+    <div class="actions">${taskActions(task)}</div>
+    <input class="hidden" type="file" data-file-input="${escapeHtml(task.task_id)}" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png">
+    <div class="file-area" data-files="${escapeHtml(task.task_id)}"><p class="meta">Loading submitted files…</p></div>
+  </article>`;
+}
+async function loadFiles(taskId){
+  const area=document.querySelector('[data-files="'+CSS.escape(taskId)+'"]');
+  if(!area)return;
+  const {data,error}=await db.rpc('staff_list_my_task_files',{p_task_id:taskId});
+  if(error){area.innerHTML='<p class="meta">Files could not be loaded: '+escapeHtml(readableError(error))+'</p>';return;}
+  if(!data?.length){area.innerHTML='<p class="meta">No files uploaded for this task yet.</p>';return;}
+  const links=[];
+  for(const file of data){
+    const {data:urlData,error:urlError}=await db.storage.from(BUCKET).createSignedUrl(file.storage_path,600);
+    if(urlError||!urlData?.signedUrl){
+      links.push('<li>'+escapeHtml(file.original_filename)+' <small>(download link unavailable)</small></li>');
+    }else{
+      links.push('<li><a href="'+escapeHtml(urlData.signedUrl)+'" target="_blank" rel="noopener">'+escapeHtml(file.original_filename)+'</a> <small>('+Math.ceil(Number(file.size_bytes||0)/1024)+' KB)</small></li>');
+    }
+  }
+  area.innerHTML='<h3>Submitted files</h3><ul class="file-list">'+links.join('')+'</ul>';
+}
+async function loadWorkspace(){
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  const user=sessionData?.session?.user;
+  if(!user){currentUser=null;$('workspacePanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('headerState').textContent='Staff access';return;}
+  currentUser=user;
+  $('loginPanel').classList.add('hidden');
+  $('workspacePanel').classList.remove('hidden');
+  $('signedInAs').textContent='Signed in as '+user.email;
+  $('headerState').textContent='Secure staff workspace';
+  $('tasks').innerHTML='<div class="empty">Loading your assigned tasks…</div>';
+  const {data,error}=await db.rpc('staff_list_my_tasks_with_feedback');
+  if(error){
+    $('tasks').innerHTML='<div class="empty">Your account could not access the staff workspace. '+escapeHtml(readableError(error))+'</div>';
+    throw error;
+  }
+  if(!Array.isArray(data)||data.length===0){
+    $('tasks').innerHTML='<div class="empty">There are currently no tasks assigned to your account.</div>';
+    showMessage('Staff sign-in and role-based access are working. No assigned tasks were found.','success');
+    return;
+  }
+  $('tasks').innerHTML=data.map(renderTask).join('');
+  await Promise.all(data.map(task=>loadFiles(task.task_id)));
+  showMessage('Your assigned tasks have loaded securely.','success');
+}
+async function refreshWorkspace(){
+  if(busy)return;
+  setBusy(true);
+  try{await loadWorkspace();}catch(error){showMessage(readableError(error),'error');}
+  finally{setBusy(false);}
+}
+$('login').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(busy)return;
+  setBusy(true);showMessage('Signing in and checking staff permissions…');
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+    if(error)throw error;
+    currentUser=data.user;
+    await loadWorkspace();
+  }catch(error){showMessage(readableError(error),'error');}
+  finally{setBusy(false);}
+});
+$('reset').addEventListener('click',async()=>{
+  const email=$('email').value.trim();
+  if(!email){showMessage('Enter your invited email address first.','error');return;}
+  setBusy(true);showMessage('Requesting password setup email…');
+  try{
+    const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/accept-invite.html'});
+    if(error)throw error;
+    showMessage('If this account is registered, a password setup email has been sent.','success');
+  }catch(error){showMessage(readableError(error),'error');}
+  finally{setBusy(false);}
+});
+$('signout').addEventListener('click',async()=>{
+  setBusy(true);
+  try{
+    const {error}=await db.auth.signOut();
+    if(error)throw error;
+    currentUser=null;$('workspacePanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');
+    $('headerState').textContent='Staff access';$('tasks').innerHTML='';
+    showMessage('You have signed out securely.','success');
+  }catch(error){showMessage(readableError(error),'error');}
+  finally{setBusy(false);}
+});
+$('refresh').addEventListener('click',refreshWorkspace);
+$('tasks').addEventListener('click',async event=>{
+  const button=event.target.closest('button[data-action]');
+  if(!button||busy||!currentUser)return;
+  const taskId=button.dataset.task;
+  const action=button.dataset.action;
+  if(action==='upload'){
+    const input=document.querySelector('[data-file-input="'+CSS.escape(taskId)+'"]');
+    input?.click();return;
+  }
+  setBusy(true);
+  try{
+    let newStatus=action==='start'?'in_progress':action==='submit'?'submitted_for_review':null;
+    if(!newStatus)return;
+    const {error}=await db.rpc('staff_update_task_status',{p_task_id:taskId,p_new_status:newStatus});
+    if(error)throw error;
+    showMessage(newStatus==='in_progress'?'Task marked as in progress.':'Task submitted for administrator review.','success');
+    await loadWorkspace();
+  }catch(error){showMessage(readableError(error),'error');}
+  finally{setBusy(false);}
+});
+$('tasks').addEventListener('change',async event=>{
+  const input=event.target.closest('input[type="file"][data-file-input]');
+  if(!input||!input.files?.length||!currentUser)return;
+  const file=input.files[0],taskId=input.dataset.fileInput;
+  input.value='';
+  if(file.size<=0||file.size>MAX_FILE_SIZE){showMessage('Choose a file greater than zero and no larger than 10 MB.','error');return;}
+  if(!ALLOWED_MIME.includes(file.type)){showMessage('This file type is not permitted. Use PDF, DOC, DOCX, JPG or PNG.','error');return;}
+  setBusy(true);showMessage('Uploading your file securely…');
+  let uploadCompleted=false;
+  try{
+    const path=currentUser.id+'/'+taskId+'/'+Date.now()+'_'+fileSafeName(file.name);
+    const {error:uploadError}=await db.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type});
+    if(uploadError)throw uploadError;
+    uploadCompleted=true;
+    const {error:registerError}=await db.rpc('staff_register_task_file',{
+      p_task_id:taskId,p_storage_path:path,p_original_filename:file.name
+    });
+    if(registerError){
+      showMessage('The file reached secure storage, but Zentora could not register it in the task record. Do not upload it again. Contact the administrator and provide this task reference: '+taskId+'.','error');
+      return;
+    }
+    showMessage('File uploaded and registered successfully.','success');
+    await loadFiles(taskId);
+  }catch(error){
+    if(uploadCompleted){
+      showMessage('The file reached secure storage, but the task record could not be confirmed. Do not upload it again. Contact the administrator and provide this task reference: '+taskId+'. Details: '+readableError(error),'error');
+    }else{
+      showMessage('The file upload did not complete: '+readableError(error)+'. You may retry after checking your connection.','error');
+    }
+  }finally{setBusy(false);}
+});
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){currentUser=null;$('workspacePanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('headerState').textContent='Staff access';}
+});
+(async()=>{
+  try{await loadWorkspace();}
+  catch(error){showMessage('Workspace check: '+readableError(error),'error');}
+})();
+</script>
+</body>
+</html>
