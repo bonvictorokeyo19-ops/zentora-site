@@ -503,7 +503,11 @@ function navigate(id,filter='all'){
   history.pushState(state,'','#'+state.page+(state.page==='orders'?'?filter='+filter:''));
   renderPage(state.page,state.filter);
 }
-history.replaceState({page:'overview',filter:'all'},'','#overview');
+// Preserve Supabase authentication callbacks: their hash/query carries the recovery session.
+const initialHashParams=new URLSearchParams(location.hash.replace(/^#/,''));
+const initialQueryParams=new URLSearchParams(location.search);
+const isSupabaseAuthCallback=initialHashParams.has('access_token')||initialHashParams.has('refresh_token')||initialHashParams.has('type')||initialHashParams.has('error')||initialQueryParams.has('code')||initialQueryParams.has('error');
+if(!isSupabaseAuthCallback){history.replaceState({page:'overview',filter:'all'},'','#overview');}
 function showPage(id){navigate(id,'all');}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page,'all')));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.goto,'all')));
